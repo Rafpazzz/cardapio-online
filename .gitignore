@@ -1,0 +1,27 @@
+# Java / Maven
+target/
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Segredos / ambiente
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# Node (front-end)
+node_modules/
+dist/
+
+# SO
+.DS_Store
+Thumbs.db

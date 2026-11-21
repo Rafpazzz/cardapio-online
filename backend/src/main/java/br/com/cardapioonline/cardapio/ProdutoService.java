@@ -1,0 +1,138 @@
+package br.com.cardapioonline.cardapio;
+
+import br.com.cardapioonline.cardapio.dto.MidiaRequest;
+import br.com.cardapioonline.cardapio.dto.ProdutoRequest;
+import br.com.cardapioonline.cardapio.dto.ProdutoResponse;
+import br.com.cardapioonline.common.NaoEncontradoException;
+import br.com.cardapioonline.common.RequisicaoInvalidaException;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Todas as operações recebem o restauranteId já autorizado pelo controller. */
+@Service
+public class ProdutoService {
+
+    private final ProdutoRepository produtos;
+    private final CategoriaRepository categorias;
+
+    public ProdutoService(ProdutoRepository produtos, CategoriaRepository categorias) {
+        this.produtos = produtos;
+        this.categorias = categorias;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProdutoResponse> listar(Long restauranteId, Long categoriaId) {
+        List<Produto> lista = categoriaId == null
+                ? produtos.findByRestauranteIdOrderByOrdemAscIdAsc(restauranteId)
+                : produtos.findByRestauranteIdAndCategoriaIdOrderByOrdemAscIdAsc(restauranteId, categoriaId);
+        return lista.stream().map(ProdutoMapper::paraResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProdutoResponse buscar(Long restauranteId, Long id) {
+        return ProdutoMapper.paraResponse(buscarEntidade(restauranteId, id));
+    }
+
+    @Transactional
+    public ProdutoResponse criar(Long restauranteId, ProdutoRequest req) {
+        Produto p = new Produto(restauranteId, categoriaDoRestaurante(restauranteId, req.categoriaId()),
+                req.nome().trim(), req.preco());
+        aplicar(p, req);
+        return ProdutoMapper.paraResponse(produtos.save(p));
+    }
+
+    @Transactional
+    public ProdutoResponse atualizar(Long restauranteId, Long id, ProdutoRequest req) {
+        Produto p = buscarEntidade(restauranteId, id);
+        p.setCategoria(categoriaDoRestaurante(restauranteId, req.categoriaId()));
+        p.setNome(req.nome().trim());
+        p.setPreco(req.preco());
+        aplicar(p, req);
+        return ProdutoMapper.paraResponse(produtos.save(p));
+    }
+
+    @Transactional
+    public ProdutoResponse alterarDisponibilidade(Long restauranteId, Long id, boolean disponivel) {
+        Produto p = buscarEntidade(restauranteId, id);
+        p.setDisponivel(disponivel);
+        return ProdutoMapper.paraResponse(p);
+    }
+
+    @Transactional
+    public void remover(Long restauranteId, Long id) {
+        produtos.delete(buscarEntidade(restauranteId, id));
+    }
+
+    // ---------- mídias (2D / 3D) ----------
+
+    @Transactional
+    public ProdutoResponse adicionarMidia(Long restauranteId, Long produtoId, MidiaRequest req) {
+        Produto p = buscarEntidade(restauranteId, produtoId);
+
+        boolean primeiraDoTipo = p.getMidias().stream().noneMatch(m -> m.getTipo() == req.tipo());
+        boolean principal = primeiraDoTipo || Boolean.TRUE.equals(req.principal());
+
+        if (principal) {
+            // só pode haver uma principal por produto+tipo (índice único parcial):
+            // desmarca a atual e envia ao banco antes de inserir a nova.
+            p.getMidias().stream()
+                    .filter(m -> m.getTipo() == req.tipo() && m.isPrincipal())
+                    .forEach(m -> m.setPrincipal(false));
+            produtos.flush();
+        }
+
+        ProdutoMidia midia = new ProdutoMidia(req.tipo(), req.url().trim());
+        midia.setTamanhoBytes(req.tamanhoBytes());
+        midia.setPrincipal(principal);
+        midia.setOrdem(req.ordem() != null ? req.ordem() : p.getMidias().size());
+        p.adicionarMidia(midia);
+
+        return ProdutoMapper.paraResponse(produtos.saveAndFlush(p));
+    }
+
+    @Transactional
+    public ProdutoResponse removerMidia(Long restauranteId, Long produtoId, Long midiaId) {
+        Produto p = buscarEntidade(restauranteId, produtoId);
+        ProdutoMidia removida = p.getMidias().stream()
+                .filter(m -> m.getId().equals(midiaId))
+                .findFirst()
+                .orElseThrow(() -> new NaoEncontradoException("Mídia não encontrada"));
+
+        p.getMidias().remove(removida);
+        produtos.flush(); // efetiva o delete antes de promover outra mídia a principal
+
+        if (removida.isPrincipal()) {
+            p.getMidias().stream()
+                    .filter(m -> m.getTipo() == removida.getTipo())
+                    .findFirst()
+                    .ifPresent(m -> m.setPrincipal(true));
+        }
+        return ProdutoMapper.paraResponse(produtos.saveAndFlush(p));
+    }
+
+    // ---------- util ----------
+
+    private Produto buscarEntidade(Long restauranteId, Long id) {
+        return produtos.findByIdAndRestauranteId(id, restauranteId)
+                .orElseThrow(() -> new NaoEncontradoException("Produto não encontrado"));
+    }
+
+    private Categoria categoriaDoRestaurante(Long restauranteId, Long categoriaId) {
+        return categorias.findByIdAndRestauranteId(categoriaId, restauranteId)
+                .orElseThrow(() -> new RequisicaoInvalidaException("Categoria não encontrada neste restaurante"));
+    }
+
+    private static void aplicar(Produto p, ProdutoRequest req) {
+        p.setDescricao(req.descricao() == null || req.descricao().isBlank() ? null : req.descricao().trim());
+        if (req.ordem() != null) {
+            p.setOrdem(req.ordem());
+        }
+        if (req.ativo() != null) {
+            p.setAtivo(req.ativo());
+        }
+        if (req.disponivel() != null) {
+            p.setDisponivel(req.disponivel());
+        }
+    }
+}
