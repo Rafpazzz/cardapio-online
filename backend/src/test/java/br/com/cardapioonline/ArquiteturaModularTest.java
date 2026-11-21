@@ -2,7 +2,7 @@ package br.com.cardapioonline;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
@@ -12,53 +12,53 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 /**
- * Guarda as fronteiras do monolito modular. Módulos: restaurante, usuario, auth, cardapio
- * (mais "common" = kernel compartilhado e "config" = infraestrutura).
+ * Guarda as fronteiras do monolito modular.
  *
- * Convenções de cada módulo:
- *  - o pacote base tem entidades, repositórios, serviços e controllers;
- *  - o subpacote "dto" tem os objetos de entrada/saída (contrato público);
- *  - outro módulo só pode usar as classes "*Service" e o pacote "dto" de um módulo
- *    (nunca entidades, repositórios ou controllers).
+ * Módulos: restaurante, usuario, auth, cardapio.
+ * Compartilhados: common (kernel: exceções, handler de erros, contratos) e infra (config global).
  *
+ * Subpacotes de um módulo: controller, service, repository, entity, mapper, dto (request/response),
+ * enums e config.
+ *
+ * Fora do módulo só podem ser usados: service, dto e enums.
  * Direção das dependências:  auth -> usuario -> restaurante;  cardapio -> (só common).
  */
 @AnalyzeClasses(packages = "br.com.cardapioonline", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArquiteturaModularTest {
 
+    private static final String BASE = "br.com.cardapioonline.";
+
+    // ----- módulos -----
+
     @ArchTest
     static final ArchRule modulos_nao_tem_dependencia_circular =
             slices().matching("br.com.cardapioonline.(*)..").should().beFreeOfCycles();
 
-    // ----- direção das dependências -----
+    @ArchTest
+    static final ArchRule common_e_independente = naoDependeDe("common", "restaurante", "usuario", "auth",
+            "cardapio", "infra");
 
     @ArchTest
-    static final ArchRule common_e_independente = noClasses().that().resideInAPackage("..common..")
-            .should().dependOnClassesThat().resideInAnyPackage("..restaurante..", "..usuario..", "..auth..",
-                    "..cardapio..", "..config..");
+    static final ArchRule infra_nao_conhece_modulos = naoDependeDe("infra", "restaurante", "usuario", "auth",
+            "cardapio");
 
     @ArchTest
-    static final ArchRule config_nao_conhece_modulos = noClasses().that().resideInAPackage("..config..")
-            .should().dependOnClassesThat().resideInAnyPackage("..restaurante..", "..usuario..", "..auth..",
-                    "..cardapio..");
+    static final ArchRule restaurante_so_depende_de_common = naoDependeDe("restaurante", "usuario", "auth",
+            "cardapio", "infra");
 
     @ArchTest
-    static final ArchRule restaurante_so_depende_de_common = noClasses().that().resideInAPackage("..restaurante..")
-            .should().dependOnClassesThat().resideInAnyPackage("..usuario..", "..auth..", "..cardapio..", "..config..");
+    static final ArchRule usuario_so_depende_de_restaurante_e_common = naoDependeDe("usuario", "auth", "cardapio",
+            "infra");
 
     @ArchTest
-    static final ArchRule usuario_so_depende_de_restaurante_e_common = noClasses().that().resideInAPackage("..usuario..")
-            .should().dependOnClassesThat().resideInAnyPackage("..auth..", "..cardapio..", "..config..");
+    static final ArchRule auth_so_depende_de_usuario_e_common = naoDependeDe("auth", "restaurante", "cardapio",
+            "infra");
 
     @ArchTest
-    static final ArchRule auth_so_depende_de_usuario_e_common = noClasses().that().resideInAPackage("..auth..")
-            .should().dependOnClassesThat().resideInAnyPackage("..restaurante..", "..cardapio..", "..config..");
+    static final ArchRule cardapio_so_depende_de_common = naoDependeDe("cardapio", "restaurante", "usuario", "auth",
+            "infra");
 
-    @ArchTest
-    static final ArchRule cardapio_so_depende_de_common = noClasses().that().resideInAPackage("..cardapio..")
-            .should().dependOnClassesThat().resideInAnyPackage("..restaurante..", "..usuario..", "..auth..", "..config..");
-
-    // ----- encapsulamento: só Service e dto são públicos para os outros módulos -----
+    // ----- encapsulamento: de fora só service, dto e enums -----
 
     @ArchTest
     static final ArchRule restaurante_encapsulado = encapsulado("restaurante");
@@ -72,13 +72,43 @@ class ArquiteturaModularTest {
     @ArchTest
     static final ArchRule cardapio_encapsulado = encapsulado("cardapio");
 
+    // ----- camadas dentro de cada módulo -----
+
+    @ArchTest
+    static final ArchRule controller_so_fala_com_service_e_dto = noClasses().that().resideInAPackage("..controller..")
+            .should().dependOnClassesThat().resideInAnyPackage("..repository..", "..entity..", "..mapper..");
+
+    @ArchTest
+    static final ArchRule repository_nao_conhece_camadas_acima = noClasses().that().resideInAPackage("..repository..")
+            .should().dependOnClassesThat().resideInAnyPackage("..service..", "..controller..", "..dto..");
+
+    @ArchTest
+    static final ArchRule entity_nao_conhece_outras_camadas = noClasses().that().resideInAPackage("..entity..")
+            .should().dependOnClassesThat().resideInAnyPackage("..service..", "..controller..", "..repository..",
+                    "..dto..", "..mapper..");
+
+    @ArchTest
+    static final ArchRule dto_nao_conhece_entity_nem_camadas = noClasses().that().resideInAPackage("..dto..")
+            .should().dependOnClassesThat().resideInAnyPackage("..entity..", "..repository..", "..service..",
+                    "..controller..", "..mapper..");
+
+    // ----- helpers -----
+
+    private static ArchRule naoDependeDe(String origem, String... destinos) {
+        String[] pacotes = new String[destinos.length];
+        for (int i = 0; i < destinos.length; i++) {
+            pacotes[i] = BASE + destinos[i] + "..";
+        }
+        return noClasses().that().resideInAPackage(BASE + origem + "..")
+                .should().dependOnClassesThat().resideInAnyPackage(pacotes);
+    }
+
     private static ArchRule encapsulado(String modulo) {
-        String pacote = "..%s..".formatted(modulo);
-        String pacoteDto = "..%s.dto..".formatted(modulo);
+        String pacote = BASE + modulo + "..";
         return noClasses().that().resideOutsideOfPackage(pacote)
                 .should().dependOnClassesThat(resideInAPackage(pacote)
-                        .and(not(resideInAPackage(pacoteDto)))
-                        .and(not(simpleNameEndingWith("Service"))))
-                .because("fora do módulo '%s' só podem ser usados seus *Service e o pacote dto".formatted(modulo));
+                        .and(not(resideInAnyPackage(BASE + modulo + ".service..", BASE + modulo + ".dto..",
+                                BASE + modulo + ".enums.."))))
+                .because("fora do módulo '%s' só podem ser usados service, dto e enums".formatted(modulo));
     }
 }
