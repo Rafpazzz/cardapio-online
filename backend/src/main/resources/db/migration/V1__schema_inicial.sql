@@ -7,7 +7,7 @@
 --   Cliente -> consumidor final; só consome o cardápio público (sem login no MVP)
 --
 -- Convenções:
---   * PK bigint identity
+--   * PK uuid (gen_random_uuid); ids públicos não sequenciais
 --   * Datas em timestamptz
 --   * Enums como varchar + CHECK (evita acoplamento com tipo enum do PG e facilita o JPA)
 --   * Dinheiro em numeric(10,2)
@@ -27,7 +27,7 @@ $$ LANGUAGE plpgsql;
 -- usuario: quem faz login (ADMIN ou GESTOR)
 -- ---------------------------------------------------------------------
 CREATE TABLE usuario (
-    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     nome           varchar(120) NOT NULL,
     email          varchar(180) NOT NULL,
     senha_hash     varchar(100) NOT NULL,              -- BCrypt
@@ -44,7 +44,7 @@ CREATE UNIQUE INDEX uq_usuario_email ON usuario (lower(email));
 -- slug é usado na URL pública: /r/{slug}
 -- ---------------------------------------------------------------------
 CREATE TABLE restaurante (
-    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     nome           varchar(120) NOT NULL,
     slug           varchar(80)  NOT NULL,
     descricao      varchar(500),
@@ -65,8 +65,8 @@ CREATE TABLE restaurante (
 -- mais de um restaurante. ADMIN não precisa de vínculo.
 -- ---------------------------------------------------------------------
 CREATE TABLE restaurante_usuario (
-    restaurante_id bigint      NOT NULL REFERENCES restaurante (id) ON DELETE CASCADE,
-    usuario_id     bigint      NOT NULL REFERENCES usuario (id)     ON DELETE CASCADE,
+    restaurante_id uuid        NOT NULL REFERENCES restaurante (id) ON DELETE CASCADE,
+    usuario_id     uuid        NOT NULL REFERENCES usuario (id)     ON DELETE CASCADE,
     criado_em      timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (restaurante_id, usuario_id)
 );
@@ -76,8 +76,8 @@ CREATE INDEX ix_restaurante_usuario_usuario ON restaurante_usuario (usuario_id);
 -- categoria: agrupamento do cardápio (Lanches, Bebidas, Sobremesas...)
 -- ---------------------------------------------------------------------
 CREATE TABLE categoria (
-    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    restaurante_id bigint       NOT NULL REFERENCES restaurante (id) ON DELETE CASCADE,
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    restaurante_id uuid         NOT NULL REFERENCES restaurante (id) ON DELETE CASCADE,
     nome           varchar(80)  NOT NULL,
     descricao      varchar(300),
     ordem          integer      NOT NULL DEFAULT 0,
@@ -96,9 +96,9 @@ CREATE INDEX ix_categoria_restaurante_ordem ON categoria (restaurante_id, ordem)
 --   disponivel  = está em falta hoje (aparece, mas marcado indisponível)
 -- ---------------------------------------------------------------------
 CREATE TABLE produto (
-    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    restaurante_id bigint        NOT NULL,
-    categoria_id   bigint        NOT NULL,
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    restaurante_id uuid          NOT NULL,
+    categoria_id   uuid          NOT NULL,
     nome           varchar(120)  NOT NULL,
     descricao      varchar(1000),
     preco          numeric(10,2) NOT NULL,
@@ -125,8 +125,8 @@ CREATE INDEX ix_produto_restaurante     ON produto (restaurante_id);
 --   MODELO_USDZ -> iOS AR Quick Look
 -- ---------------------------------------------------------------------
 CREATE TABLE produto_midia (
-    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    produto_id     bigint       NOT NULL REFERENCES produto (id) ON DELETE CASCADE,
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    produto_id     uuid         NOT NULL REFERENCES produto (id) ON DELETE CASCADE,
     tipo           varchar(20)  NOT NULL,
     url            varchar(500) NOT NULL,
     tamanho_bytes  bigint,

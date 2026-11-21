@@ -6,6 +6,7 @@ import br.com.cardapioonline.restaurante.dto.response.RestauranteResponse;
 import br.com.cardapioonline.restaurante.service.RestauranteService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,13 +35,13 @@ public class RestauranteGestorController {
     }
 
     @GetMapping("/{restauranteId}")
-    public RestauranteResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId) {
+    public RestauranteResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId) {
         acesso.exigir(jwt, restauranteId);
         return service.buscar(restauranteId);
     }
 
     @PutMapping("/{restauranteId}")
-    public RestauranteResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
+    public RestauranteResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
             @Valid @RequestBody RestauranteGestorRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.atualizarPeloGestor(restauranteId, req);

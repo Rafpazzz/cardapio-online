@@ -1,7 +1,9 @@
 package br.com.cardapioonline.restaurante.dto.response;
 
+import java.util.UUID;
+
 public record RestauranteResponse(
-        Long id,
+        UUID id,
         String nome,
         String slug,
         String descricao,

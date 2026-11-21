@@ -5,6 +5,7 @@ import br.com.cardapioonline.common.AcessoRestaurante;
 import br.com.cardapioonline.usuario.repository.UsuarioRepository;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +25,7 @@ public class AcessoRestauranteService implements AcessoRestaurante {
 
     @Override
     @Transactional(readOnly = true)
-    public void exigir(Long usuarioId, Long restauranteId) {
+    public void exigir(UUID usuarioId, UUID restauranteId) {
         if (!usuarios.temAcessoAoRestaurante(usuarioId, restauranteId)) {
             throw new AcessoNegadoException("Você não tem acesso a este restaurante");
         }
@@ -32,7 +33,7 @@ public class AcessoRestauranteService implements AcessoRestaurante {
 
     @Override
     @Transactional(readOnly = true)
-    public Set<Long> restauranteIdsDe(Long usuarioId) {
+    public Set<UUID> restauranteIdsDe(UUID usuarioId) {
         return new HashSet<>(usuarios.findRestauranteIdsDoUsuarioAtivo(usuarioId));
     }
 }

@@ -6,6 +6,7 @@ import br.com.cardapioonline.usuario.dto.response.GestorResponse;
 import br.com.cardapioonline.usuario.service.GestorService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +35,7 @@ public class GestorAdminController {
     }
 
     @GetMapping("/{id}")
-    public GestorResponse buscar(@PathVariable Long id) {
+    public GestorResponse buscar(@PathVariable UUID id) {
         return service.buscar(id);
     }
 
@@ -45,14 +46,14 @@ public class GestorAdminController {
     }
 
     @PutMapping("/{id}")
-    public GestorResponse atualizar(@PathVariable Long id, @Valid @RequestBody GestorUpdateRequest req) {
+    public GestorResponse atualizar(@PathVariable UUID id, @Valid @RequestBody GestorUpdateRequest req) {
         return service.atualizar(id, req);
     }
 
     /** Desativa o gestor (não apaga). */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void desativar(@PathVariable Long id) {
+    public void desativar(@PathVariable UUID id) {
         service.desativar(id);
     }
 }

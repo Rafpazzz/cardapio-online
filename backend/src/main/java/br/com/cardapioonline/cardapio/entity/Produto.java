@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * No banco, (categoria_id, restaurante_id) é uma FK composta: a categoria
@@ -26,11 +27,11 @@ import java.util.List;
 public class Produto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "restaurante_id", nullable = false, updatable = false)
-    private Long restauranteId;
+    private UUID restauranteId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id", nullable = false)
@@ -67,7 +68,7 @@ public class Produto {
     protected Produto() {
     }
 
-    public Produto(Long restauranteId, Categoria categoria, String nome, BigDecimal preco) {
+    public Produto(UUID restauranteId, Categoria categoria, String nome, BigDecimal preco) {
         this.restauranteId = restauranteId;
         this.categoria = categoria;
         this.nome = nome;
@@ -79,8 +80,8 @@ public class Produto {
         midias.add(midia);
     }
 
-    public Long getId() { return id; }
-    public Long getRestauranteId() { return restauranteId; }
+    public UUID getId() { return id; }
+    public UUID getRestauranteId() { return restauranteId; }
     public Categoria getCategoria() { return categoria; }
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
     public String getNome() { return nome; }

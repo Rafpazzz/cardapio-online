@@ -113,6 +113,10 @@ src/main/java/br/com/cardapioonline/
 │   ├── dto/{request,response}/
 │   └── enums/                    TipoMidia (IMAGEM, MODELO_GLB, MODELO_USDZ)
 │
+├── publico/                      módulo: cardápio para o cliente final (sem login, só leitura)
+│   ├── controller/  service/     orquestra restaurante + cardapio; não tem entidades próprias
+│   └── dto/response/
+│
 ├── common/                       kernel compartilhado: exceções, ApiExceptionHandler (RFC 7807),
 │                                 interface AcessoRestaurante
 └── infra/                        configuração global: SecurityConfig, CorsProperties
@@ -120,8 +124,8 @@ src/main/java/br/com/cardapioonline/
 
 ### Regras entre módulos (verificadas por `ArquiteturaModularTest`)
 
-1. **Dependência em um sentido só:** `auth → usuario → restaurante`. O `cardapio` depende apenas do `common`.
-   Dependência circular quebra o build.
+1. **Dependência em um sentido só:** `auth → usuario → restaurante` e `publico → restaurante, cardapio`.
+   O `cardapio` depende apenas do `common`. Dependência circular quebra o build.
 2. **O que é público:** de fora de um módulo só podem ser usados `service`, `dto` e `enums`.
    Entidades, repositórios, controllers e mappers são internos.
 3. **Ligação por id:** os módulos não compartilham entidades. `Usuario` guarda os ids dos restaurantes e
@@ -147,7 +151,7 @@ src/main/java/br/com/cardapioonline/
 
 | Rota | Quem acessa |
 |---|---|
-| `POST /api/auth/login`, `/api/publico/**`, `/swagger-ui/**`, `/v3/api-docs/**` | Público |
+| `POST /api/auth/login`, `GET /api/publico/**`, `/swagger-ui/**`, `/v3/api-docs/**` | Público |
 | `GET /api/auth/me` | Qualquer usuário autenticado |
 | `/api/admin/**` | `ADMIN` |
 | `/api/gestor/**` | `GESTOR` |
@@ -173,6 +177,21 @@ Erros seguem o formato **ProblemDetail (RFC 7807)**: 400 validação/regra, 401 
 | GET, POST | `/gestores` | Lista / cria gestor (com vínculos a restaurantes) |
 | GET, PUT, DELETE | `/gestores/{id}` | Detalha / atualiza (senha e vínculos opcionais) / **desativa** |
 
+### Área pública do cliente (`/api/publico`, sem login)
+
+O QR code aponta para o front com o **código do restaurante (UUID)**, ex.: `https://seusite/r/{uuid}`; o front
+chama a API com esse código. **Não existe listagem de restaurantes**: só é possível abrir um cardápio conhecendo o
+UUID. Código malformado, inexistente ou de restaurante inativo respondem o mesmo `404`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/publico/{codigo}/cardapio` | Restaurante + categorias + produtos + mídias (fotos 2D e modelos 3D) |
+| GET | `/api/publico/{codigo}/produtos/{produtoId}` | Detalhe de um produto (para a tela com 2D/3D) |
+
+Regras: só aparece produto ativo em categoria ativa; categoria sem produto visível some; produto em falta aparece
+com `disponivel: false`; mídia principal vem primeiro. A resposta não traz `ativo`, `slug` nem ids internos do
+restaurante. As respostas levam `Cache-Control: public, max-age=60`.
+
 ### Área GESTOR (`/api/gestor/restaurantes`)
 | Método | Rota | Descrição |
 |---|---|---|
@@ -195,6 +214,10 @@ anterior; ao remover a principal, outra do mesmo tipo é promovida.
 
 Script: [`V1__schema_inicial.sql`](src/main/resources/db/migration/V1__schema_inicial.sql). Alterações futuras entram
 como novas migrations (`V2__...`, `V3__...`); nunca edite uma migration já aplicada.
+
+**Todos os ids são UUID** (v4 aleatório, `gen_random_uuid()`), então os endereços não podem ser chutados em
+sequência. O UUID do restaurante é o código usado no QR code. O `slug` continua existindo só para identificação
+no painel.
 
 | Tabela | Descrição |
 |---|---|
@@ -223,7 +246,7 @@ erDiagram
     PRODUTO ||--o{ PRODUTO_MIDIA : "tem"
 
     USUARIO {
-        bigint id PK
+        uuid id PK
         varchar nome
         varchar email UK
         varchar senha_hash
@@ -233,7 +256,7 @@ erDiagram
         timestamptz atualizado_em
     }
     RESTAURANTE {
-        bigint id PK
+        uuid id PK
         varchar nome
         varchar slug UK
         varchar descricao
@@ -245,22 +268,22 @@ erDiagram
         timestamptz atualizado_em
     }
     RESTAURANTE_USUARIO {
-        bigint restaurante_id PK, FK
-        bigint usuario_id PK, FK
+        uuid restaurante_id PK, FK
+        uuid usuario_id PK, FK
         timestamptz criado_em
     }
     CATEGORIA {
-        bigint id PK
-        bigint restaurante_id FK
+        uuid id PK
+        uuid restaurante_id FK
         varchar nome "UK com restaurante_id"
         varchar descricao
         int ordem
         boolean ativo
     }
     PRODUTO {
-        bigint id PK
-        bigint restaurante_id FK
-        bigint categoria_id FK "composta com restaurante_id"
+        uuid id PK
+        uuid restaurante_id FK
+        uuid categoria_id FK "composta com restaurante_id"
         varchar nome
         varchar descricao
         numeric preco "maior ou igual a 0"
@@ -269,8 +292,8 @@ erDiagram
         boolean disponivel
     }
     PRODUTO_MIDIA {
-        bigint id PK
-        bigint produto_id FK
+        uuid id PK
+        uuid produto_id FK
         varchar tipo "IMAGEM | MODELO_GLB | MODELO_USDZ"
         varchar url
         bigint tamanho_bytes
@@ -286,7 +309,7 @@ erDiagram
 ### 7.1 Casos de uso
 
 Atores: **Admin** (dono da plataforma), **Gestor** (do restaurante) e **Cliente** (consumidor final).
-O Cliente ainda não tem endpoints (cardápio público é o próximo passo).
+O Cliente usa os endpoints públicos (`/api/publico/{codigo}/...`), sem login.
 
 ```mermaid
 flowchart LR
@@ -329,13 +352,13 @@ classDiagram
     direction LR
 
     class Usuario {
-        Long id
+        UUID id
         String nome
         String email
         String senhaHash
         Perfil perfil
         boolean ativo
-        Set~Long~ restauranteIds
+        Set~UUID~ restauranteIds
     }
     class Perfil {
         <<enumeration>>
@@ -343,7 +366,7 @@ classDiagram
         GESTOR
     }
     class Restaurante {
-        Long id
+        UUID id
         String nome
         String slug
         String descricao
@@ -353,16 +376,16 @@ classDiagram
         boolean ativo
     }
     class Categoria {
-        Long id
-        Long restauranteId
+        UUID id
+        UUID restauranteId
         String nome
         String descricao
         int ordem
         boolean ativo
     }
     class Produto {
-        Long id
-        Long restauranteId
+        UUID id
+        UUID restauranteId
         String nome
         String descricao
         BigDecimal preco
@@ -371,7 +394,7 @@ classDiagram
         boolean disponivel
     }
     class ProdutoMidia {
-        Long id
+        UUID id
         TipoMidia tipo
         String url
         Long tamanhoBytes
@@ -401,9 +424,14 @@ classDiagram
     class RestauranteService
     class CategoriaService
     class ProdutoService
+    class PublicoService
+    class CardapioPublicoService
     class AcessoRestaurante {
         <<interface>>
     }
+
+    PublicoService --> RestauranteService
+    PublicoService --> CardapioPublicoService
 
     AuthService --> UsuarioService
     AuthService --> JwtService
@@ -488,8 +516,8 @@ contra o PostgreSQL local. Ainda não há testes de integração automatizados.
 
 ## 9. Próximos passos
 
-- Endpoint público do cardápio (`/api/publico/{slug}`) para o cliente final.
-- Upload de arquivos (fotos e modelos 3D). Hoje as mídias entram por URL.
+- Pedidos: o cliente abre o produto, escolhe e envia o pedido com observações (ex.: "sem cebola").
+- Upload de arquivos (fotos e modelos 3D) e geração do QR code (imagem) pelo gestor.
 - Troca de senha pelo próprio usuário.
 - Testes de integração automatizados (Testcontainers).
 - Limite de tentativas de login e refresh token (se necessário).

@@ -5,6 +5,7 @@ import br.com.cardapioonline.usuario.entity.Usuario;
 import br.com.cardapioonline.usuario.mapper.UsuarioMapper;
 import br.com.cardapioonline.usuario.repository.UsuarioRepository;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +39,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<UsuarioResponse> buscarAtivo(Long id) {
+    public Optional<UsuarioResponse> buscarAtivo(UUID id) {
         return usuarios.findByIdAndAtivoTrue(id).map(UsuarioMapper::paraResponse);
     }
 }

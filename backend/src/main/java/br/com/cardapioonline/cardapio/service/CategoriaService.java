@@ -9,6 +9,7 @@ import br.com.cardapioonline.cardapio.repository.ProdutoRepository;
 import br.com.cardapioonline.common.ConflitoException;
 import br.com.cardapioonline.common.NaoEncontradoException;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,18 +26,18 @@ public class CategoriaService {
     }
 
     @Transactional(readOnly = true)
-    public List<CategoriaResponse> listar(Long restauranteId) {
-        return categorias.findByRestauranteIdOrderByOrdemAscIdAsc(restauranteId).stream()
+    public List<CategoriaResponse> listar(UUID restauranteId) {
+        return categorias.findByRestauranteIdOrderByOrdemAscNomeAsc(restauranteId).stream()
                 .map(CategoriaMapper::paraResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public CategoriaResponse buscar(Long restauranteId, Long id) {
+    public CategoriaResponse buscar(UUID restauranteId, UUID id) {
         return CategoriaMapper.paraResponse(buscarEntidade(restauranteId, id));
     }
 
     @Transactional
-    public CategoriaResponse criar(Long restauranteId, CategoriaRequest req) {
+    public CategoriaResponse criar(UUID restauranteId, CategoriaRequest req) {
         String nome = req.nome().trim();
         if (categorias.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, nome)) {
             throw nomeEmUso(nome);
@@ -47,7 +48,7 @@ public class CategoriaService {
     }
 
     @Transactional
-    public CategoriaResponse atualizar(Long restauranteId, Long id, CategoriaRequest req) {
+    public CategoriaResponse atualizar(UUID restauranteId, UUID id, CategoriaRequest req) {
         Categoria c = buscarEntidade(restauranteId, id);
         String nome = req.nome().trim();
         if (categorias.existsByRestauranteIdAndNomeIgnoreCaseAndIdNot(restauranteId, nome, id)) {
@@ -59,7 +60,7 @@ public class CategoriaService {
     }
 
     @Transactional
-    public void remover(Long restauranteId, Long id) {
+    public void remover(UUID restauranteId, UUID id) {
         Categoria c = buscarEntidade(restauranteId, id);
         if (produtos.existsByCategoriaId(id)) {
             throw new ConflitoException(
@@ -68,7 +69,7 @@ public class CategoriaService {
         categorias.delete(c);
     }
 
-    private Categoria buscarEntidade(Long restauranteId, Long id) {
+    private Categoria buscarEntidade(UUID restauranteId, UUID id) {
         return categorias.findByIdAndRestauranteId(id, restauranteId)
                 .orElseThrow(() -> new NaoEncontradoException("Categoria não encontrada"));
     }

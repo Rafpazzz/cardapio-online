@@ -1,6 +1,7 @@
 package br.com.cardapioonline.common;
 
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
@@ -11,16 +12,16 @@ import org.springframework.security.oauth2.jwt.Jwt;
 public interface AcessoRestaurante {
 
     /** @throws AcessoNegadoException se o usuário (ativo) não estiver vinculado ao restaurante */
-    void exigir(Long usuarioId, Long restauranteId);
+    void exigir(UUID usuarioId, UUID restauranteId);
 
     /** Ids dos restaurantes do usuário; vazio se o usuário estiver inativo. */
-    Set<Long> restauranteIdsDe(Long usuarioId);
+    Set<UUID> restauranteIdsDe(UUID usuarioId);
 
-    default void exigir(Jwt jwt, Long restauranteId) {
+    default void exigir(Jwt jwt, UUID restauranteId) {
         exigir(usuarioId(jwt), restauranteId);
     }
 
-    static Long usuarioId(Jwt jwt) {
-        return Long.valueOf(jwt.getSubject());
+    static UUID usuarioId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }

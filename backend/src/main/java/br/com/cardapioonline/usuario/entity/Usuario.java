@@ -18,14 +18,15 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "usuario")
 public class Usuario {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false, length = 120)
     private String nome;
@@ -50,7 +51,7 @@ public class Usuario {
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "restaurante_usuario", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "restaurante_id", nullable = false)
-    private Set<Long> restauranteIds = new HashSet<>();
+    private Set<UUID> restauranteIds = new HashSet<>();
 
     // Preenchidos pelo banco (default now() + trigger)
     @Column(name = "criado_em", insertable = false, updatable = false)
@@ -77,7 +78,7 @@ public class Usuario {
         }
     }
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
     public String getEmail() { return email; }
@@ -88,7 +89,7 @@ public class Usuario {
     public void setPerfil(Perfil perfil) { this.perfil = perfil; }
     public boolean isAtivo() { return ativo; }
     public void setAtivo(boolean ativo) { this.ativo = ativo; }
-    public Set<Long> getRestauranteIds() { return restauranteIds; }
+    public Set<UUID> getRestauranteIds() { return restauranteIds; }
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getAtualizadoEm() { return atualizadoEm; }
 }

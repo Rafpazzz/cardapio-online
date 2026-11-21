@@ -8,6 +8,7 @@ import br.com.cardapioonline.cardapio.service.ProdutoService;
 import br.com.cardapioonline.common.AcessoRestaurante;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -36,60 +37,60 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public List<ProdutoResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @RequestParam(required = false) Long categoriaId) {
+    public List<ProdutoResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @RequestParam(required = false) UUID categoriaId) {
         acesso.exigir(jwt, restauranteId);
         return service.listar(restauranteId, categoriaId);
     }
 
     @GetMapping("/{id}")
-    public ProdutoResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @PathVariable Long id) {
+    public ProdutoResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id) {
         acesso.exigir(jwt, restauranteId);
         return service.buscar(restauranteId, id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProdutoResponse criar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
+    public ProdutoResponse criar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
             @Valid @RequestBody ProdutoRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.criar(restauranteId, req);
     }
 
     @PutMapping("/{id}")
-    public ProdutoResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @PathVariable Long id, @Valid @RequestBody ProdutoRequest req) {
+    public ProdutoResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id, @Valid @RequestBody ProdutoRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.atualizar(restauranteId, id, req);
     }
 
     /** Marca rapidamente um produto como em falta / disponível. */
     @PatchMapping("/{id}/disponibilidade")
-    public ProdutoResponse disponibilidade(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @PathVariable Long id, @Valid @RequestBody DisponibilidadeRequest req) {
+    public ProdutoResponse disponibilidade(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id, @Valid @RequestBody DisponibilidadeRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.alterarDisponibilidade(restauranteId, id, req.disponivel());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId, @PathVariable Long id) {
+    public void remover(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId, @PathVariable UUID id) {
         acesso.exigir(jwt, restauranteId);
         service.remover(restauranteId, id);
     }
 
     @PostMapping("/{id}/midias")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProdutoResponse adicionarMidia(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @PathVariable Long id, @Valid @RequestBody MidiaRequest req) {
+    public ProdutoResponse adicionarMidia(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id, @Valid @RequestBody MidiaRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.adicionarMidia(restauranteId, id, req);
     }
 
     @DeleteMapping("/{id}/midias/{midiaId}")
-    public ProdutoResponse removerMidia(@AuthenticationPrincipal Jwt jwt, @PathVariable Long restauranteId,
-            @PathVariable Long id, @PathVariable Long midiaId) {
+    public ProdutoResponse removerMidia(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id, @PathVariable UUID midiaId) {
         acesso.exigir(jwt, restauranteId);
         return service.removerMidia(restauranteId, id, midiaId);
     }

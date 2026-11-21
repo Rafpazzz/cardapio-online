@@ -1,4 +1,6 @@
 package br.com.cardapioonline.cardapio.dto.response;
 
-public record CategoriaResponse(Long id, String nome, String descricao, int ordem, boolean ativo) {
+import java.util.UUID;
+
+public record CategoriaResponse(UUID id, String nome, String descricao, int ordem, boolean ativo) {
 }

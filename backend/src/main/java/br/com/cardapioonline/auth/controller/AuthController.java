@@ -5,6 +5,7 @@ import br.com.cardapioonline.auth.dto.response.LoginResponse;
 import br.com.cardapioonline.auth.service.AuthService;
 import br.com.cardapioonline.usuario.dto.response.UsuarioResponse;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,6 @@ public class AuthController {
     /** Dados do usuário logado (útil para o front ao recarregar a página). */
     @GetMapping("/me")
     public UsuarioResponse me(@AuthenticationPrincipal Jwt jwt) {
-        return authService.me(Long.valueOf(jwt.getSubject()));
+        return authService.me(UUID.fromString(jwt.getSubject()));
     }
 }

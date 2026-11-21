@@ -5,6 +5,7 @@ import br.com.cardapioonline.common.NaoEncontradoException;
 import br.com.cardapioonline.common.RequisicaoInvalidaException;
 import br.com.cardapioonline.restaurante.dto.request.RestauranteAdminRequest;
 import br.com.cardapioonline.restaurante.dto.request.RestauranteGestorRequest;
+import br.com.cardapioonline.restaurante.dto.response.RestaurantePublicoResponse;
 import br.com.cardapioonline.restaurante.dto.response.RestauranteResponse;
 import br.com.cardapioonline.restaurante.dto.response.RestauranteResumo;
 import br.com.cardapioonline.restaurante.entity.Restaurante;
@@ -15,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
@@ -35,7 +37,7 @@ public class RestauranteService {
 
     /** Resumo (id, nome, slug) dos restaurantes informados, indexado pelo id. */
     @Transactional(readOnly = true)
-    public Map<Long, RestauranteResumo> resumos(Collection<Long> ids) {
+    public Map<UUID, RestauranteResumo> resumos(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return Map.of();
         }
@@ -46,15 +48,23 @@ public class RestauranteService {
 
     /** @throws RequisicaoInvalidaException se algum id não existir */
     @Transactional(readOnly = true)
-    public void exigirExistentes(Set<Long> ids) {
+    public void exigirExistentes(Set<UUID> ids) {
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        Set<Long> faltando = new HashSet<>(ids);
+        Set<UUID> faltando = new HashSet<>(ids);
         restaurantes.findAllById(ids).forEach(r -> faltando.remove(r.getId()));
         if (!faltando.isEmpty()) {
             throw new RequisicaoInvalidaException("Restaurante(s) inexistente(s): " + faltando);
         }
+    }
+
+    /** Dados públicos de um restaurante ATIVO. @throws NaoEncontradoException se não existir ou estiver inativo */
+    @Transactional(readOnly = true)
+    public RestaurantePublicoResponse buscarAtivoPublico(UUID id) {
+        return restaurantes.findByIdAndAtivoTrue(id)
+                .map(RestauranteMapper::paraPublico)
+                .orElseThrow(() -> new NaoEncontradoException("Cardápio não encontrado"));
     }
 
     // ---------- ADMIN ----------
@@ -65,7 +75,7 @@ public class RestauranteService {
     }
 
     @Transactional(readOnly = true)
-    public List<RestauranteResponse> listarPorIds(Collection<Long> ids) {
+    public List<RestauranteResponse> listarPorIds(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
@@ -76,7 +86,7 @@ public class RestauranteService {
     }
 
     @Transactional(readOnly = true)
-    public RestauranteResponse buscar(Long id) {
+    public RestauranteResponse buscar(UUID id) {
         return RestauranteMapper.paraResponse(buscarEntidade(id));
     }
 
@@ -93,7 +103,7 @@ public class RestauranteService {
     }
 
     @Transactional
-    public RestauranteResponse atualizar(Long id, RestauranteAdminRequest req) {
+    public RestauranteResponse atualizar(UUID id, RestauranteAdminRequest req) {
         Restaurante r = buscarEntidade(id);
         String slug = req.slug().trim().toLowerCase();
         if (restaurantes.existsBySlugAndIdNot(slug, id)) {
@@ -110,14 +120,14 @@ public class RestauranteService {
 
     /** Não apaga: apenas desativa (o cardápio público deixa de aparecer). */
     @Transactional
-    public void desativar(Long id) {
+    public void desativar(UUID id) {
         buscarEntidade(id).setAtivo(false);
     }
 
     // ---------- GESTOR ----------
 
     @Transactional
-    public RestauranteResponse atualizarPeloGestor(Long id, RestauranteGestorRequest req) {
+    public RestauranteResponse atualizarPeloGestor(UUID id, RestauranteGestorRequest req) {
         Restaurante r = buscarEntidade(id);
         r.setNome(req.nome().trim());
         aplicarDadosBasicos(r, req.descricao(), req.telefone(), req.logoUrl(), req.corPrimaria());
@@ -126,7 +136,7 @@ public class RestauranteService {
 
     // ---------- util ----------
 
-    private Restaurante buscarEntidade(Long id) {
+    private Restaurante buscarEntidade(UUID id) {
         return restaurantes.findById(id).orElseThrow(() -> new NaoEncontradoException("Restaurante não encontrado"));
     }
 

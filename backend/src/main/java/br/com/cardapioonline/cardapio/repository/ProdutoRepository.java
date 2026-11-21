@@ -3,19 +3,36 @@ package br.com.cardapioonline.cardapio.repository;
 import br.com.cardapioonline.cardapio.entity.Produto;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-public interface ProdutoRepository extends JpaRepository<Produto, Long> {
-
-    @EntityGraph(attributePaths = "midias")
-    List<Produto> findByRestauranteIdOrderByOrdemAscIdAsc(Long restauranteId);
-
-    @EntityGraph(attributePaths = "midias")
-    List<Produto> findByRestauranteIdAndCategoriaIdOrderByOrdemAscIdAsc(Long restauranteId, Long categoriaId);
+public interface ProdutoRepository extends JpaRepository<Produto, UUID> {
 
     @EntityGraph(attributePaths = "midias")
-    Optional<Produto> findByIdAndRestauranteId(Long id, Long restauranteId);
+    List<Produto> findByRestauranteIdOrderByOrdemAscNomeAsc(UUID restauranteId);
 
-    boolean existsByCategoriaId(Long categoriaId);
+    @EntityGraph(attributePaths = "midias")
+    List<Produto> findByRestauranteIdAndCategoriaIdOrderByOrdemAscNomeAsc(UUID restauranteId, UUID categoriaId);
+
+    @EntityGraph(attributePaths = "midias")
+    Optional<Produto> findByIdAndRestauranteId(UUID id, UUID restauranteId);
+
+    boolean existsByCategoriaId(UUID categoriaId);
+
+    /** Produtos que o cliente final pode ver (produto e categoria ativos), na ordem do cardápio. */
+    @Query("""
+            select p from Produto p join fetch p.categoria c left join fetch p.midias
+            where p.restauranteId = :restauranteId and p.ativo = true and c.ativo = true
+            order by c.ordem, c.nome, p.ordem, p.nome
+            """)
+    List<Produto> findVisiveisDoRestaurante(@Param("restauranteId") UUID restauranteId);
+
+    @Query("""
+            select p from Produto p join fetch p.categoria c left join fetch p.midias
+            where p.id = :id and p.restauranteId = :restauranteId and p.ativo = true and c.ativo = true
+            """)
+    List<Produto> findVisivel(@Param("id") UUID id, @Param("restauranteId") UUID restauranteId);
 }

@@ -7,6 +7,7 @@ import br.com.cardapioonline.usuario.dto.response.UsuarioResponse;
 import br.com.cardapioonline.usuario.service.UsuarioService;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /** Emite o token. Quem valida credenciais e guarda a senha é o módulo {@code usuario}. */
@@ -30,7 +31,7 @@ public class AuthService {
         return new LoginResponse(gerado.token(), "Bearer", expiraEmSegundos, usuario);
     }
 
-    public UsuarioResponse me(Long usuarioId) {
+    public UsuarioResponse me(UUID usuarioId) {
         return usuarios.buscarAtivo(usuarioId).orElseThrow(CredenciaisInvalidasException::new);
     }
 }

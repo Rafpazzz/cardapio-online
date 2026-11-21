@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.UUID;
 
 /** O restaurante é referenciado só pelo id (o módulo cardapio não conhece a entidade Restaurante). */
 @Entity
@@ -14,11 +15,11 @@ import java.time.Instant;
 public class Categoria {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "restaurante_id", nullable = false, updatable = false)
-    private Long restauranteId;
+    private UUID restauranteId;
 
     @Column(nullable = false, length = 80)
     private String nome;
@@ -41,13 +42,13 @@ public class Categoria {
     protected Categoria() {
     }
 
-    public Categoria(Long restauranteId, String nome) {
+    public Categoria(UUID restauranteId, String nome) {
         this.restauranteId = restauranteId;
         this.nome = nome;
     }
 
-    public Long getId() { return id; }
-    public Long getRestauranteId() { return restauranteId; }
+    public UUID getId() { return id; }
+    public UUID getRestauranteId() { return restauranteId; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
     public String getDescricao() { return descricao; }

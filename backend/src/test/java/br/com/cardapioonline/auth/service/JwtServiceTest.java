@@ -8,6 +8,7 @@ import br.com.cardapioonline.auth.config.JwtProperties;
 import br.com.cardapioonline.usuario.dto.response.UsuarioResponse;
 import br.com.cardapioonline.usuario.enums.Perfil;
 import java.util.List;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,6 +18,8 @@ import org.springframework.security.oauth2.jwt.JwtException;
 class JwtServiceTest {
 
     private static final String SEGREDO = "um-segredo-de-teste-com-mais-de-32-caracteres!!";
+    private static final UUID USUARIO_ID = UUID.fromString("11111111-1111-4111-8111-111111111111");
+    private static final UUID RESTAURANTE_ID = UUID.fromString("22222222-2222-4222-8222-222222222222");
 
     private JwtService serviceCom(JwtProperties props) {
         JwtConfig config = new JwtConfig();
@@ -29,21 +32,21 @@ class JwtServiceTest {
         return config.jwtDecoder(config.jwtSecretKey(props), props);
     }
 
-    private static UsuarioResponse usuario(Perfil perfil, List<Long> restaurantes) {
-        return new UsuarioResponse(1L, "Maria", "maria@teste.com", perfil, restaurantes);
+    private static UsuarioResponse usuario(Perfil perfil, List<UUID> restaurantes) {
+        return new UsuarioResponse(USUARIO_ID, "Maria", "maria@teste.com", perfil, restaurantes);
     }
 
     @Test
     void tokenGeradoPodeSerValidadoEContemOsClaims() {
         JwtProperties props = new JwtProperties(SEGREDO, 60, "cardapio-online");
 
-        String token = serviceCom(props).gerar(usuario(Perfil.GESTOR, List.of(7L))).token();
+        String token = serviceCom(props).gerar(usuario(Perfil.GESTOR, List.of(RESTAURANTE_ID))).token();
         Jwt jwt = decoderCom(props).decode(token);
 
-        assertThat(jwt.getSubject()).isEqualTo("1");
+        assertThat(jwt.getSubject()).isEqualTo(USUARIO_ID.toString());
         assertThat(jwt.getClaimAsStringList("roles")).containsExactly("GESTOR");
         assertThat(jwt.getClaimAsString("email")).isEqualTo("maria@teste.com");
-        assertThat(jwt.getClaim("restaurantes").toString()).contains("7");
+        assertThat(jwt.getClaimAsStringList("restaurantes")).containsExactly(RESTAURANTE_ID.toString());
     }
 
     @Test

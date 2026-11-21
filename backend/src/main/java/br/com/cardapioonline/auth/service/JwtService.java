@@ -5,6 +5,7 @@ import br.com.cardapioonline.usuario.dto.response.UsuarioResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -38,7 +39,7 @@ public class JwtService {
                 .expiresAt(expiraEm)
                 .claim("email", usuario.email())
                 .claim("roles", List.of(usuario.perfil().name()))
-                .claim("restaurantes", usuario.restaurantes())
+                .claim("restaurantes", usuario.restaurantes().stream().map(UUID::toString).toList())
                 .build();
 
         String token = encoder

@@ -13,14 +13,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "produto_midia")
 public class ProdutoMidia {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "produto_id", nullable = false, updatable = false)
@@ -55,7 +56,7 @@ public class ProdutoMidia {
 
     void setProduto(Produto produto) { this.produto = produto; }
 
-    public Long getId() { return id; }
+    public UUID getId() { return id; }
     public Produto getProduto() { return produto; }
     public TipoMidia getTipo() { return tipo; }
     public void setTipo(TipoMidia tipo) { this.tipo = tipo; }

@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,14 +38,14 @@ public class GestorService {
     @Transactional(readOnly = true)
     public List<GestorResponse> listar() {
         List<Usuario> gestores = usuarios.findByPerfilOrderByNomeAsc(Perfil.GESTOR);
-        Set<Long> todosIds = new HashSet<>();
+        Set<UUID> todosIds = new HashSet<>();
         gestores.forEach(g -> todosIds.addAll(g.getRestauranteIds()));
-        Map<Long, RestauranteResumo> resumos = restaurantes.resumos(todosIds); // 1 consulta para todos
+        Map<UUID, RestauranteResumo> resumos = restaurantes.resumos(todosIds); // 1 consulta para todos
         return gestores.stream().map(g -> UsuarioMapper.paraGestorResponse(g, resumos)).toList();
     }
 
     @Transactional(readOnly = true)
-    public GestorResponse buscar(Long id) {
+    public GestorResponse buscar(UUID id) {
         return resposta(buscarEntidade(id));
     }
 
@@ -64,7 +65,7 @@ public class GestorService {
     }
 
     @Transactional
-    public GestorResponse atualizar(Long id, GestorUpdateRequest req) {
+    public GestorResponse atualizar(UUID id, GestorUpdateRequest req) {
         Usuario gestor = buscarEntidade(id);
         String email = req.email().trim().toLowerCase();
         if (usuarios.existsByEmailIgnoreCaseAndIdNot(email, id)) {
@@ -88,7 +89,7 @@ public class GestorService {
 
     /** Não apaga: desativa o gestor (o login passa a ser recusado). */
     @Transactional
-    public void desativar(Long id) {
+    public void desativar(UUID id) {
         buscarEntidade(id).setAtivo(false);
     }
 
@@ -96,7 +97,7 @@ public class GestorService {
         return UsuarioMapper.paraGestorResponse(gestor, restaurantes.resumos(gestor.getRestauranteIds()));
     }
 
-    private Usuario buscarEntidade(Long id) {
+    private Usuario buscarEntidade(UUID id) {
         return usuarios.findByIdAndPerfil(id, Perfil.GESTOR)
                 .orElseThrow(() -> new NaoEncontradoException("Gestor não encontrado"));
     }

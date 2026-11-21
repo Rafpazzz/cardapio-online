@@ -14,14 +14,15 @@ import com.tngtech.archunit.lang.ArchRule;
 /**
  * Guarda as fronteiras do monolito modular.
  *
- * Módulos: restaurante, usuario, auth, cardapio.
+ * Módulos: restaurante, usuario, auth, cardapio, publico.
  * Compartilhados: common (kernel: exceções, handler de erros, contratos) e infra (config global).
  *
  * Subpacotes de um módulo: controller, service, repository, entity, mapper, dto (request/response),
  * enums e config.
  *
  * Fora do módulo só podem ser usados: service, dto e enums.
- * Direção das dependências:  auth -> usuario -> restaurante;  cardapio -> (só common).
+ * Direção das dependências:  auth -> usuario -> restaurante;  publico -> restaurante, cardapio;
+ * cardapio -> (só common).
  */
 @AnalyzeClasses(packages = "br.com.cardapioonline", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArquiteturaModularTest {
@@ -36,27 +37,31 @@ class ArquiteturaModularTest {
 
     @ArchTest
     static final ArchRule common_e_independente = naoDependeDe("common", "restaurante", "usuario", "auth",
-            "cardapio", "infra");
+            "cardapio", "publico", "infra");
 
     @ArchTest
     static final ArchRule infra_nao_conhece_modulos = naoDependeDe("infra", "restaurante", "usuario", "auth",
-            "cardapio");
+            "cardapio", "publico");
 
     @ArchTest
     static final ArchRule restaurante_so_depende_de_common = naoDependeDe("restaurante", "usuario", "auth",
-            "cardapio", "infra");
+            "cardapio", "publico", "infra");
 
     @ArchTest
     static final ArchRule usuario_so_depende_de_restaurante_e_common = naoDependeDe("usuario", "auth", "cardapio",
-            "infra");
+            "publico", "infra");
 
     @ArchTest
     static final ArchRule auth_so_depende_de_usuario_e_common = naoDependeDe("auth", "restaurante", "cardapio",
-            "infra");
+            "publico", "infra");
 
     @ArchTest
     static final ArchRule cardapio_so_depende_de_common = naoDependeDe("cardapio", "restaurante", "usuario", "auth",
-            "infra");
+            "publico", "infra");
+
+    @ArchTest
+    static final ArchRule publico_so_depende_de_restaurante_cardapio_e_common = naoDependeDe("publico", "usuario",
+            "auth", "infra");
 
     // ----- encapsulamento: de fora só service, dto e enums -----
 
@@ -71,6 +76,9 @@ class ArquiteturaModularTest {
 
     @ArchTest
     static final ArchRule cardapio_encapsulado = encapsulado("cardapio");
+
+    @ArchTest
+    static final ArchRule publico_encapsulado = encapsulado("publico");
 
     // ----- camadas dentro de cada módulo -----
 

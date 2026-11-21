@@ -12,6 +12,7 @@ import br.com.cardapioonline.cardapio.repository.ProdutoRepository;
 import br.com.cardapioonline.common.NaoEncontradoException;
 import br.com.cardapioonline.common.RequisicaoInvalidaException;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,20 +29,20 @@ public class ProdutoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProdutoResponse> listar(Long restauranteId, Long categoriaId) {
+    public List<ProdutoResponse> listar(UUID restauranteId, UUID categoriaId) {
         List<Produto> lista = categoriaId == null
-                ? produtos.findByRestauranteIdOrderByOrdemAscIdAsc(restauranteId)
-                : produtos.findByRestauranteIdAndCategoriaIdOrderByOrdemAscIdAsc(restauranteId, categoriaId);
+                ? produtos.findByRestauranteIdOrderByOrdemAscNomeAsc(restauranteId)
+                : produtos.findByRestauranteIdAndCategoriaIdOrderByOrdemAscNomeAsc(restauranteId, categoriaId);
         return lista.stream().map(ProdutoMapper::paraResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public ProdutoResponse buscar(Long restauranteId, Long id) {
+    public ProdutoResponse buscar(UUID restauranteId, UUID id) {
         return ProdutoMapper.paraResponse(buscarEntidade(restauranteId, id));
     }
 
     @Transactional
-    public ProdutoResponse criar(Long restauranteId, ProdutoRequest req) {
+    public ProdutoResponse criar(UUID restauranteId, ProdutoRequest req) {
         Produto p = new Produto(restauranteId, categoriaDoRestaurante(restauranteId, req.categoriaId()),
                 req.nome().trim(), req.preco());
         aplicar(p, req);
@@ -49,7 +50,7 @@ public class ProdutoService {
     }
 
     @Transactional
-    public ProdutoResponse atualizar(Long restauranteId, Long id, ProdutoRequest req) {
+    public ProdutoResponse atualizar(UUID restauranteId, UUID id, ProdutoRequest req) {
         Produto p = buscarEntidade(restauranteId, id);
         p.setCategoria(categoriaDoRestaurante(restauranteId, req.categoriaId()));
         p.setNome(req.nome().trim());
@@ -59,21 +60,21 @@ public class ProdutoService {
     }
 
     @Transactional
-    public ProdutoResponse alterarDisponibilidade(Long restauranteId, Long id, boolean disponivel) {
+    public ProdutoResponse alterarDisponibilidade(UUID restauranteId, UUID id, boolean disponivel) {
         Produto p = buscarEntidade(restauranteId, id);
         p.setDisponivel(disponivel);
         return ProdutoMapper.paraResponse(p);
     }
 
     @Transactional
-    public void remover(Long restauranteId, Long id) {
+    public void remover(UUID restauranteId, UUID id) {
         produtos.delete(buscarEntidade(restauranteId, id));
     }
 
     // ---------- mídias (2D / 3D) ----------
 
     @Transactional
-    public ProdutoResponse adicionarMidia(Long restauranteId, Long produtoId, MidiaRequest req) {
+    public ProdutoResponse adicionarMidia(UUID restauranteId, UUID produtoId, MidiaRequest req) {
         Produto p = buscarEntidade(restauranteId, produtoId);
 
         boolean primeiraDoTipo = p.getMidias().stream().noneMatch(m -> m.getTipo() == req.tipo());
@@ -98,7 +99,7 @@ public class ProdutoService {
     }
 
     @Transactional
-    public ProdutoResponse removerMidia(Long restauranteId, Long produtoId, Long midiaId) {
+    public ProdutoResponse removerMidia(UUID restauranteId, UUID produtoId, UUID midiaId) {
         Produto p = buscarEntidade(restauranteId, produtoId);
         ProdutoMidia removida = p.getMidias().stream()
                 .filter(m -> m.getId().equals(midiaId))
@@ -119,12 +120,12 @@ public class ProdutoService {
 
     // ---------- util ----------
 
-    private Produto buscarEntidade(Long restauranteId, Long id) {
+    private Produto buscarEntidade(UUID restauranteId, UUID id) {
         return produtos.findByIdAndRestauranteId(id, restauranteId)
                 .orElseThrow(() -> new NaoEncontradoException("Produto não encontrado"));
     }
 
-    private Categoria categoriaDoRestaurante(Long restauranteId, Long categoriaId) {
+    private Categoria categoriaDoRestaurante(UUID restauranteId, UUID categoriaId) {
         return categorias.findByIdAndRestauranteId(categoriaId, restauranteId)
                 .orElseThrow(() -> new RequisicaoInvalidaException("Categoria não encontrada neste restaurante"));
     }
