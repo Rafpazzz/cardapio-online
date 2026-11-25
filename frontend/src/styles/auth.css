@@ -1,26 +1,3 @@
-:root {
-  --cor-primaria: #e63946;
-  --cor-primaria-escura: #c1121f;
-  --cor-destaque: #f77f00;
-  --cor-texto: #1f2937;
-  --cor-texto-suave: #6b7280;
-  --cor-borda: #d1d5db;
-  --cor-fundo: #ffffff;
-  --cor-erro: #b42318;
-  --cor-erro-fundo: #fef3f2;
-  --raio: 10px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--cor-texto);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--cor-fundo);
-}
 
 /* ---------- layout: marca à esquerda, formulário à direita ---------- */
 .auth {
@@ -164,36 +141,6 @@ body {
   text-align: center;
 }
 
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.campo label {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.campo input {
-  width: 100%;
-  padding: 11px 12px;
-  font: inherit;
-  color: inherit;
-  background: #fff;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-}
-
-.campo input:focus-visible {
-  outline: 3px solid rgb(230 57 70 / 0.25);
-  border-color: var(--cor-primaria);
-}
-
-.campo input[aria-invalid='true'] {
-  border-color: var(--cor-erro);
-}
-
 .campo__senha {
   position: relative;
 }
@@ -215,20 +162,6 @@ body {
   border: 0;
   border-radius: 6px;
   cursor: pointer;
-}
-
-.campo__erro {
-  font-size: 0.85rem;
-  color: var(--cor-erro);
-}
-
-.alerta {
-  padding: 10px 12px;
-  color: var(--cor-erro);
-  background: var(--cor-erro-fundo);
-  border: 1px solid #fecdca;
-  border-radius: var(--raio);
-  font-size: 0.92rem;
 }
 
 .botao {

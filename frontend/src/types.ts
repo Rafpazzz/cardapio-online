@@ -16,3 +16,68 @@ export interface LoginResponse {
   expiraEmSegundos: number
   usuario: Usuario
 }
+
+/** Sessão guardada no navegador (localStorage). */
+export interface Sessao {
+  token: string
+  usuario: Usuario
+  /** instante de expiração, em milissegundos desde 1970 */
+  expiraEm: number
+}
+
+// ---------- restaurantes ----------
+
+export interface Restaurante {
+  /** UUID; também é o código público usado no QR code */
+  id: string
+  nome: string
+  slug: string
+  descricao: string | null
+  telefone: string | null
+  logoUrl: string | null
+  corPrimaria: string | null
+  ativo: boolean
+}
+
+export interface RestauranteInput {
+  nome: string
+  slug: string
+  descricao?: string | null
+  telefone?: string | null
+  logoUrl?: string | null
+  corPrimaria?: string | null
+  ativo?: boolean
+}
+
+// ---------- gestores ----------
+
+export interface RestauranteResumo {
+  id: string
+  nome: string
+  slug: string
+}
+
+export interface Gestor {
+  id: string
+  nome: string
+  email: string
+  ativo: boolean
+  restaurantes: RestauranteResumo[]
+}
+
+export interface GestorCriarInput {
+  nome: string
+  email: string
+  senha: string
+  restauranteIds: string[]
+}
+
+export interface GestorAtualizarInput {
+  nome: string
+  email: string
+  /** opcional: se ausente, a senha atual é mantida */
+  senha?: string
+  ativo?: boolean
+  /** se ausente, os vínculos atuais são mantidos */
+  restauranteIds?: string[]
+}

@@ -1,6 +1,20 @@
-import { useState, type FormEvent } from 'react'
-import { ApiError, cadastrar, login } from '../api/auth'
-import { salvarSessao } from '../session'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router-dom'
+import { cadastrar, login } from '../../api/auth'
+import { ApiError } from '../../api/http'
+import { useAuth } from '../../composables/useAuth'
+import { useDocumentTitle } from '../../composables/useDocumentTitle'
+import { salvarSessao } from '../../session'
+import { ROTAS_ADMIN } from '../../routes'
+import type { Perfil } from '../../types'
+
+/** Quem já está logado não vê o formulário: o admin vai para o painel, o gestor para a tela de sucesso. */
+function JaLogado({ perfil }: { perfil: Perfil }) {
+  useEffect(() => {
+    if (perfil !== 'ADMIN') window.location.replace('/sucesso.html')
+  }, [perfil])
+  return perfil === 'ADMIN' ? <Navigate to={ROTAS_ADMIN.inicio} replace /> : null
+}
 
 type Modo = 'login' | 'cadastro'
 type Campo = 'nome' | 'email' | 'senha' | 'confirmacao'
@@ -23,6 +37,8 @@ function validar(modo: Modo, nome: string, email: string, senha: string, confirm
 }
 
 export default function AuthPage() {
+  useDocumentTitle('Entrar')
+  const { usuario, entrar } = useAuth()
   const [modo, setModo] = useState<Modo>('login')
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
@@ -34,6 +50,8 @@ export default function AuthPage() {
   const [enviando, setEnviando] = useState(false)
 
   const ehCadastro = modo === 'cadastro'
+
+  if (usuario) return <JaLogado perfil={usuario.perfil} />
 
   function alternarModo() {
     setModo(ehCadastro ? 'login' : 'cadastro')
@@ -56,8 +74,13 @@ export default function AuthPage() {
       const resposta = ehCadastro
         ? await cadastrar(nome.trim(), email.trim(), senha)
         : await login(email.trim(), senha)
-      salvarSessao(resposta)
-      window.location.assign(`/sucesso.html?acao=${modo}`)
+      if (resposta.usuario.perfil === 'ADMIN') {
+        entrar(resposta) // a sessão muda e a tela redireciona para o painel do admin
+      } else {
+        // o painel do gestor ainda não existe: vai para a tela de sucesso (HTML puro)
+        salvarSessao(resposta)
+        window.location.assign(`/sucesso.html?acao=${modo}`)
+      }
     } catch (erro) {
       if (erro instanceof ApiError) {
         if (erro.status === 409) setErros({ email: 'Este e-mail já está cadastrado.' })

@@ -1,7 +1,7 @@
 # Cardápio Online: Front-end
 
-Front-end do projeto. Por enquanto existem apenas as telas de **login/cadastro** (React) e de **sucesso** (HTML
-puro). Os painéis do admin, do gestor e o cardápio do cliente virão depois.
+Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin** (React) e a tela de **sucesso** do gestor
+(HTML puro). O painel do gestor e o cardápio do cliente virão depois.
 
 ## Stack
 
@@ -9,13 +9,17 @@ puro). Os painéis do admin, do gestor e o cardápio do cliente virão depois.
 |---|---|
 | Linguagem | TypeScript 5.9 |
 | UI | React 19 |
+| Rotas | React Router 7 |
 | Build / dev server | Vite 8 |
-| Estilo | CSS simples (`src/styles.css`), sem biblioteca de componentes |
+| Estilo | CSS puro, dividido por assunto (`src/styles/`), sem biblioteca de componentes |
 | Tela de sucesso | HTML + CSS + JS puros (`public/sucesso.html`) |
 
 ## Como rodar
 
-Pré-requisitos: Node.js 20.19+ (ou 22.12+) e o backend rodando em `http://localhost:8080`.
+O jeito mais simples é o Docker Compose da raiz do repositório (sobe banco, backend e front-end). Veja o
+[README da raiz](../README.md).
+
+Sem Docker (precisa de Node.js 20.19+ e do backend em `http://localhost:8080`):
 
 ```powershell
 cd frontend
@@ -25,30 +29,77 @@ npm run dev        # http://localhost:5173
 
 Outros comandos: `npm run build` (confere os tipos e gera `dist/`) e `npm run typecheck`.
 
-Em desenvolvimento o Vite repassa `/api/*` para `http://localhost:8080` (ver `vite.config.ts`), então não há
-problema de CORS.
+Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), então não há problema de CORS. O destino
+é `http://localhost:8080`, ou o valor de `VITE_PROXY_TARGET` (o Docker Compose usa `http://backend:8080`).
 
-## Telas
+## Telas e rotas
 
-### Login e cadastro (`/`)
-Uma tela só, dividida em duas metades: a **logo** à esquerda e o **formulário** à direita (no celular a marca vira um
-cabeçalho). O link "Cadastre-se" / "Entrar" troca o modo, mudando os campos e a chamada do botão:
-
-| Modo | Campos | Chama |
+| Rota | Tela | Quem acessa |
 |---|---|---|
-| Entrar | e-mail, senha | `POST /api/auth/login` |
-| Criar conta de gestor | nome, e-mail, senha, confirmar senha | `POST /api/auth/cadastro` |
+| `/` | Login e cadastro (mesma tela, os campos e a chamada do botão mudam) | Público |
+| `/admin` | **Início**: boas-vindas, números rápidos e o que o admin pode fazer | ADMIN |
+| `/admin/restaurantes` | Listar, cadastrar, editar, ativar/desativar e copiar o código público (UUID) | ADMIN |
+| `/admin/gestores` | Listar, cadastrar, editar (senha e vínculos com restaurantes) e ativar/desativar | ADMIN |
+| `/admin/perfil` | Dados da conta (somente leitura por enquanto) | ADMIN |
+| `/sucesso.html` | Tela de sucesso em HTML puro (por enquanto é o destino do gestor após entrar) | Logado |
 
-O cadastro é **somente de gestor**. A tela não envia perfil, e o backend ignora qualquer tentativa de criar ADMIN
-(o ADMIN só existe pelo usuário inicial configurado no `.env` do backend). A conta nova ainda não tem restaurante:
-o cadastro do restaurante será feito no painel do gestor (etapa futura).
+- **Login:** o ADMIN vai para `/admin`; o GESTOR vai para `/sucesso.html` (o painel do gestor ainda não existe).
+  Quem já está logado não vê o formulário de novo.
+- **Cadastro:** somente de gestor. A tela não envia perfil, e o backend nunca cria ADMIN por esse caminho.
+- **Painel do admin:** cabeçalho com a logo e o nome da plataforma à esquerda e, à direita, a bolinha com as iniciais do
+  usuário (abre o menu com "Meu perfil" e "Sair"); menu lateral com Início, Restaurantes e Gestores (em telas pequenas
+  vira uma gaveta aberta pelo botão do cabeçalho).
+- **Proteção das rotas:** `/admin/**` exige sessão com perfil ADMIN; sem ela, volta para o login. Se a API devolver 401
+  (token expirado), a sessão é encerrada e o login é aberto.
 
-Validação no navegador (e-mail válido, senha de 8 a 72 caracteres, confirmação igual) e exibição dos erros que a API
-devolve (401 credenciais inválidas, 409 e-mail já cadastrado, 400 erros por campo).
+## Arquitetura: composables e componentes
 
-### Sucesso (`/sucesso.html`)
-HTML puro, sem React. Mostra nome, e-mail e perfil do usuário logado, e o botão **Sair**. Se não houver sessão
-válida, volta para o login. O parâmetro `?acao=login|cadastro` só muda o título.
+A lógica fica em **composables** (hooks `useXxx` em `src/composables/`) e a interface em **componentes** pequenos e
+reutilizáveis. As páginas só juntam os dois.
+
+```
+src/
+├── main.tsx, App.tsx          entrada e rotas
+├── routes.ts                  caminhos do painel do admin
+├── types.ts                   tipos da API (Restaurante, Gestor, Usuario...)
+├── session.ts                 sessão no localStorage
+│
+├── api/                       chamadas HTTP (uma função por endpoint)
+│   ├── http.ts                cliente único: token, erros (ApiError), 401 -> login
+│   └── auth.ts, restaurantes.ts, gestores.ts
+│
+├── context/                   estado global
+│   ├── AuthContext.tsx        sessão do usuário
+│   └── ToastContext.tsx       avisos rápidos
+│
+├── composables/               lógica reutilizável (hooks)
+│   ├── useAuth, useToast      acesso aos contextos
+│   ├── useAsyncData           carrega dados (carregando / erro / recarregar)
+│   ├── useRestaurantes        lista + criar/atualizar/desativar/reativar
+│   ├── useGestores            lista + criar/atualizar/desativar/reativar
+│   ├── useBusca               filtro de texto em listas
+│   ├── useDisclosure          estado aberto/fechado
+│   ├── useClickOutside        fecha menus ao clicar fora ou apertar Esc
+│   └── useDocumentTitle       título da aba
+│
+├── components/
+│   ├── ui/                    base: Button, TextField, TextAreaField, CheckboxGroup, Modal, ConfirmDialog,
+│   │                          Badge, Avatar, Alert, Spinner, EmptyState, PageHeader, SearchInput, Logo, ícones
+│   ├── layout/                AdminLayout, Header, UserMenu, SideMenu
+│   ├── auth/                  RequireAdmin (proteção de rotas)
+│   ├── restaurantes/          RestauranteForm, RestauranteTable
+│   └── gestores/              GestorForm, GestorTable
+│
+├── pages/
+│   ├── auth/AuthPage.tsx      login e cadastro
+│   └── admin/                 HomePage, RestaurantesPage, GestoresPage, PerfilPage
+│
+├── utils/                     funções puras (iniciais, slug, tradução de erros da API)
+└── styles/                    base.css (variáveis), auth.css, ui.css, admin.css
+```
+
+Para criar uma nova tela: crie a função em `api/`, o composable em `composables/`, os componentes específicos em
+`components/<assunto>/` e monte tudo em uma página de `pages/`.
 
 ## Sessão
 
@@ -56,21 +107,7 @@ Após login/cadastro, a resposta da API (token JWT, dados do usuário e validade
 `cardapio.sessao` (`src/session.ts`). A tela de sucesso lê a mesma chave. Para o MVP isso basta; se o front passar a
 exibir conteúdo de terceiros, vale reavaliar (um XSS poderia ler o token).
 
-## Estrutura
+## Logo
 
-```
-frontend/
-├── index.html              entrada do Vite
-├── vite.config.ts          porta 5173 e proxy /api -> backend
-├── public/
-│   ├── logo.svg            logo PROVISÓRIA do MVP (troque pelo arquivo final, mantendo o nome)
-│   ├── favicon.svg
-│   └── sucesso.html        tela de sucesso (HTML puro)
-└── src/
-    ├── main.tsx
-    ├── pages/AuthPage.tsx  login e cadastro
-    ├── api/auth.ts         chamadas à API e tratamento de erros
-    ├── session.ts          sessão no localStorage
-    ├── types.ts
-    └── styles.css
-```
+`public/logo.svg` é uma logo **provisória**. Troque pelo arquivo final mantendo o nome (ela aparece em fundo colorido, no
+login e no cabeçalho).
