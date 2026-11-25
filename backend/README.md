@@ -148,10 +148,14 @@ src/main/java/br/com/cardapioonline/
   usuário está ativo) é conferido **no banco a cada requisição**, então desativar um gestor ou trocar seus
   vínculos vale imediatamente, sem esperar o token expirar. Acesso indevido retorna 403.
 - **Login:** a resposta é a mesma para e-mail inexistente, senha errada ou usuário inativo (401).
+- **Cadastro público só de GESTOR:** `POST /api/auth/cadastro` não aceita perfil. O serviço cria sempre `GESTOR`,
+  sem restaurantes vinculados, e qualquer campo `perfil` enviado é ignorado. O ADMIN só nasce do ADMIN inicial do
+  `.env`, e os endpoints de admin só criam GESTOR. Observação: o 409 de e-mail repetido revela que o e-mail existe
+  (aceito no MVP) e ainda não há limite de tentativas.
 
 | Rota | Quem acessa |
 |---|---|
-| `POST /api/auth/login`, `GET /api/publico/**`, `/swagger-ui/**`, `/v3/api-docs/**` | Público |
+| `POST /api/auth/login`, `POST /api/auth/cadastro`, `GET /api/publico/**`, `/swagger-ui/**`, `/v3/api-docs/**` | Público |
 | `GET /api/auth/me` | Qualquer usuário autenticado |
 | `/api/admin/**` | `ADMIN` |
 | `/api/gestor/**` | `GESTOR` |
@@ -167,6 +171,7 @@ Erros seguem o formato **ProblemDetail (RFC 7807)**: 400 validação/regra, 401 
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/api/auth/login` | Login; devolve token e dados do usuário |
+| POST | `/api/auth/cadastro` | Cadastro público de **GESTOR** (nome, e-mail, senha); devolve token como o login. Nunca cria ADMIN |
 | GET | `/api/auth/me` | Usuário logado |
 
 ### Área ADMIN (`/api/admin`)
@@ -320,6 +325,7 @@ flowchart LR
     subgraph SIS["Cardápio Online"]
         direction TB
         UC1(("Fazer login"))
+        UC0(("Cadastrar-se<br/>como gestor"))
         UC2(("Gerenciar restaurantes"))
         UC3(("Gerenciar gestores<br/>e vínculos"))
         UC4(("Editar dados do<br/>próprio restaurante"))
@@ -334,6 +340,7 @@ flowchart LR
     admin --- UC2
     admin --- UC3
     gestor --- UC1
+    gestor --- UC0
     gestor --- UC4
     gestor --- UC5
     gestor --- UC6
@@ -506,6 +513,7 @@ stateDiagram-v2
 
 | Teste | O que garante |
 |---|---|
+| `usuario/service/UsuarioServiceCadastroTest` | O cadastro público cria sempre GESTOR sem restaurantes, guarda a senha com BCrypt, recusa e-mail repetido, e o DTO não tem campo de perfil |
 | `auth/service/JwtServiceTest` | Token gerado é válido e traz os claims; token com outro segredo ou outro emissor é rejeitado |
 | `ArquiteturaModularTest` (ArchUnit) | Sem dependência circular, direção das dependências, módulos encapsulados e regras de camadas |
 
@@ -518,6 +526,6 @@ contra o PostgreSQL local. Ainda não há testes de integração automatizados.
 
 - Pedidos: o cliente abre o produto, escolhe e envia o pedido com observações (ex.: "sem cebola").
 - Upload de arquivos (fotos e modelos 3D) e geração do QR code (imagem) pelo gestor.
-- Troca de senha pelo próprio usuário.
+- Troca de senha pelo próprio usuário e recuperação de senha.
 - Testes de integração automatizados (Testcontainers).
-- Limite de tentativas de login e refresh token (se necessário).
+- Limite de tentativas (login e cadastro público) e refresh token (se necessário).

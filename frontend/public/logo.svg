@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Logo Cardápio Online">
+  <!-- Logo provisório do MVP: cloche (prato coberto) + cubo 3D. Substitua este arquivo pela logo final. -->
+  <defs>
+    <linearGradient id="domo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffe3d3"/>
+    </linearGradient>
+  </defs>
+  <!-- cabo da tampa -->
+  <circle cx="120" cy="52" r="11" fill="#ffffff"/>
+  <!-- tampa (domo) -->
+  <path d="M40 156 C40 98 76 66 120 66 C164 66 200 98 200 156 Z" fill="url(#domo)"/>
+  <!-- brilho -->
+  <path d="M64 142 C66 112 84 92 108 84" fill="none" stroke="#f77f00" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>
+  <!-- bandeja -->
+  <rect x="26" y="156" width="188" height="14" rx="7" fill="#ffffff"/>
+  <rect x="62" y="174" width="116" height="8" rx="4" fill="#ffffff" fill-opacity=".55"/>
+  <!-- cubo 3D -->
+  <g transform="translate(150 150)">
+    <polygon points="24,0 48,13 24,26 0,13" fill="#ffd166"/>
+    <polygon points="0,13 24,26 24,54 0,41" fill="#f4a261"/>
+    <polygon points="48,13 24,26 24,54 48,41" fill="#e76f51"/>
+  </g>
+</svg>

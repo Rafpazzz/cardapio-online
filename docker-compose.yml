@@ -1,0 +1,81 @@
+# Ambiente completo para testar e desenvolver: banco + backend + frontend.
+#
+#   Copy-Item .env.example .env        (uma vez; ajuste as senhas)
+#   docker compose up --build          (sobe tudo)
+#   docker compose up --build --watch  (sobe e reconstrói/sincroniza ao editar o código)
+#
+# Frontend: http://localhost:5173   Backend/Swagger: http://localhost:8080/swagger-ui.html
+# Banco (para DBeaver/pgAdmin): localhost:5433  (a 5432 fica livre para o seu PostgreSQL local)
+
+name: cardapio-online
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: cardapio_online
+      POSTGRES_USER: ${POSTGRES_USER:-cardapio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cardapio} -d cardapio_online"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cardapio_online
+      DB_USER: ${POSTGRES_USER:-cardapio}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET (32+ caracteres) no arquivo .env}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-120}
+      CORS_ORIGINS: http://localhost:5173
+      ADMIN_NOME: ${ADMIN_NOME:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@cardapio.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD (8+ caracteres) no arquivo .env}
+    ports:
+      - "8080:8080"
+    develop:
+      watch:
+        # mudou o código Java: reconstrói a imagem e reinicia o backend
+        - action: rebuild
+          path: ./backend/src
+        - action: rebuild
+          path: ./backend/pom.xml
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_PROXY_TARGET: http://backend:8080
+    ports:
+      - "5173:5173"
+    develop:
+      watch:
+        # mudou o código do front: copia para dentro do container (hot reload do Vite)
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+        - action: sync
+          path: ./frontend/public
+          target: /app/public
+        - action: sync
+          path: ./frontend/index.html
+          target: /app/index.html
+        - action: sync+restart
+          path: ./frontend/vite.config.ts
+          target: /app/vite.config.ts
+        - action: rebuild
+          path: ./frontend/package.json
+
+volumes:
+  pgdata:

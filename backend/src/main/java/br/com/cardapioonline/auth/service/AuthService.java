@@ -1,5 +1,6 @@
 package br.com.cardapioonline.auth.service;
 
+import br.com.cardapioonline.auth.dto.request.CadastroRequest;
 import br.com.cardapioonline.auth.dto.request.LoginRequest;
 import br.com.cardapioonline.auth.dto.response.LoginResponse;
 import br.com.cardapioonline.common.CredenciaisInvalidasException;
@@ -26,6 +27,16 @@ public class AuthService {
         UsuarioResponse usuario = usuarios.autenticar(request.email(), request.senha())
                 .orElseThrow(CredenciaisInvalidasException::new);
 
+        return emitirToken(usuario);
+    }
+
+    /** Cadastro público de gestor: já devolve o token, então o usuário entra logado. */
+    public LoginResponse cadastrar(CadastroRequest request) {
+        UsuarioResponse usuario = usuarios.cadastrarGestor(request.nome(), request.email(), request.senha());
+        return emitirToken(usuario);
+    }
+
+    private LoginResponse emitirToken(UsuarioResponse usuario) {
         JwtService.TokenGerado gerado = jwtService.gerar(usuario);
         long expiraEmSegundos = Duration.between(Instant.now(), gerado.expiraEm()).toSeconds();
         return new LoginResponse(gerado.token(), "Bearer", expiraEmSegundos, usuario);

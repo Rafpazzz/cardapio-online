@@ -4,7 +4,7 @@ Plataforma de cardápio digital para restaurantes. O cliente final escaneia um *
 celular e vê cada produto em **2D (foto) e 3D/AR**. Cada restaurante gerencia o próprio cardápio em um painel, e a
 plataforma é administrada por um painel de admin.
 
-> Projeto em fase de **MVP**. O backend está pronto; o front-end ainda não foi iniciado.
+> Projeto em fase de **MVP**. O backend está pronto; o front-end está começando (telas de login, cadastro e sucesso).
 
 ## Áreas do sistema
 
@@ -23,11 +23,10 @@ plataforma é administrada por um painel de admin.
 | Banco de dados | PostgreSQL 18 + Flyway (migrations) | Pronto |
 | Autenticação | JWT stateless (Spring Security), perfis ADMIN e GESTOR | Pronto |
 | Documentação da API | Swagger UI (springdoc-openapi) | Pronto |
-| Front-end | React + TypeScript, com as 3 áreas acima | Planejado |
+| Front-end | React 19 + TypeScript + Vite (tela de sucesso em HTML puro) | Em andamento: login, cadastro e sucesso |
 | Visualização 2D/3D | `<model-viewer>` (Google): rotação, zoom e AR no celular, a partir de arquivos `.glb`/`.usdz` | Planejado |
 
-Os detalhes do backend (versões, módulos, segurança) estão no README dele. A stack do front será detalhada no
-README do front quando ele for criado.
+Os detalhes de cada parte (versões, módulos, segurança, telas) estão no README dela.
 
 ## Onde está cada documentação
 
@@ -35,22 +34,51 @@ README do front quando ele for criado.
 |---|---|
 | [backend/README.md](backend/README.md) | Backend: stack, como rodar, organização em módulos, segurança, endpoints, modelagem do banco (DER) e diagramas UML (casos de uso, classes, estados) |
 | [docs/estrutura-modulos.md](docs/estrutura-modulos.md) | Decisões da estrutura de pacotes do backend (já aplicadas) |
-| `backend/.env.example` | Modelo das variáveis de ambiente do backend |
+| `.env.example` (raiz) | Variáveis do Docker Compose (senhas do banco, JWT, ADMIN inicial) |
+| `backend/.env.example` | Variáveis do backend quando roda **fora** do Docker |
 | Swagger UI | Documentação interativa da API, com o backend rodando: <http://localhost:8080/swagger-ui.html> |
-| `frontend/README.md` | Front-end (ainda não existe) |
+| [frontend/README.md](frontend/README.md) | Front-end: stack, como rodar, telas e sessão |
 
 ## Estrutura do repositório
 
 ```
 cardapio-online/
 ├── backend/     API REST em Java (Spring Boot)
+├── frontend/    Front-end (React + TypeScript + Vite)
 ├── docs/        Documentação geral do projeto
+├── docker-compose.yml   Sobe banco + backend + front-end
+├── .env.example         Modelo do .env usado pelo Docker Compose
 └── README.md    Este arquivo
 ```
 
-O front-end ficará na pasta `frontend/`.
+## Como rodar tudo com Docker (recomendado para testar)
 
-## Como começar (backend)
+Pré-requisito: Docker Desktop. O `docker-compose.yml` sobe **PostgreSQL + backend + front-end** de uma vez.
+
+```powershell
+Copy-Item .env.example .env          # uma vez: defina as senhas e o segredo do JWT
+docker compose up --build            # sobe tudo
+docker compose up --build --watch    # idem, e atualiza sozinho quando você edita o código
+```
+
+| O quê | Endereço |
+|---|---|
+| Front-end | <http://localhost:5173> |
+| Backend / Swagger | <http://localhost:8080/swagger-ui.html> |
+| Banco (DBeaver, pgAdmin...) | `localhost:5433`, banco `cardapio_online`, usuário e senha do `.env` |
+
+Login do admin: o `ADMIN_EMAIL` e o `ADMIN_PASSWORD` do `.env` (criado na primeira subida).
+
+- **Editando o front-end:** com `--watch`, o que você salva em `frontend/src` e `frontend/public` é copiado para o
+  container e o Vite atualiza o navegador na hora.
+- **Editando o backend:** com `--watch`, mudar `backend/src` ou o `pom.xml` reconstrói a imagem e reinicia o
+  backend (leva alguns segundos). Sem `--watch`, use `docker compose up -d --build backend`.
+- **Parar:** `docker compose down`. Para também **apagar os dados** do banco: `docker compose down -v`.
+- **Ver logs:** `docker compose logs -f backend` (ou `frontend`, `db`).
+
+O banco do Docker é separado do seu PostgreSQL local (que continua livre na porta 5432).
+
+## Como começar sem Docker (backend)
 
 Pré-requisitos: JDK 21 e PostgreSQL com o banco `cardapio_online` criado.
 
@@ -62,8 +90,20 @@ Copy-Item .env.example .env     # ajuste as senhas e o segredo do JWT
 
 A API sobe em <http://localhost:8080>. Mais detalhes em [backend/README.md](backend/README.md).
 
+## Como começar sem Docker (front-end)
+
+Pré-requisito: Node.js 20.19+ e o backend rodando.
+
+```powershell
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Mais detalhes em [frontend/README.md](frontend/README.md).
+
 ## Próximos passos
 
-1. Front-end React: login, painel do admin, painel do gestor e cardápio do cliente (2D/3D).
+1. Front-end React: painel do admin, painel do gestor (incluindo o cadastro do restaurante) e cardápio do cliente (2D/3D).
 2. Módulo de pedidos, com campo de observações.
 3. Upload de fotos e modelos 3D, e geração do QR code pelo gestor.
