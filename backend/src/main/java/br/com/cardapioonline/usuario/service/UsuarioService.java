@@ -48,7 +48,7 @@ public class UsuarioService {
     public UsuarioResponse cadastrarGestor(String nome, String email, String senha) {
         String emailNormalizado = email.trim().toLowerCase();
         if (usuarios.existsByEmailIgnoreCase(emailNormalizado)) {
-            throw new ConflitoException("Já existe um usuário com o e-mail '" + emailNormalizado + "'");
+            throw new ConflitoException("email", "Já existe um usuário com o e-mail '" + emailNormalizado + "'");
         }
         Usuario gestor = new Usuario(nome.trim(), emailNormalizado, passwordEncoder.encode(senha), Perfil.GESTOR);
         return UsuarioMapper.paraResponse(usuarios.save(gestor));

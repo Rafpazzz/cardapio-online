@@ -1,7 +1,7 @@
 # Cardápio Online: Front-end
 
-Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin** (React) e a tela de **sucesso** do gestor
-(HTML puro). O painel do gestor e o cardápio do cliente virão depois.
+Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin** e o **painel do gestor** (restaurantes e
+cardápios). Faltam a gestão de categorias e produtos dentro do cardápio e o cardápio do cliente final.
 
 ## Stack
 
@@ -12,7 +12,6 @@ Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin** (Re
 | Rotas | React Router 7 |
 | Build / dev server | Vite 8 |
 | Estilo | CSS puro, dividido por assunto (`src/styles/`), sem biblioteca de componentes |
-| Tela de sucesso | HTML + CSS + JS puros (`public/sucesso.html`) |
 
 ## Como rodar
 
@@ -41,16 +40,26 @@ Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), en
 | `/admin/restaurantes` | Listar, cadastrar, editar, ativar/desativar e copiar o código público (UUID) | ADMIN |
 | `/admin/gestores` | Listar, cadastrar, editar (senha e vínculos com restaurantes) e ativar/desativar | ADMIN |
 | `/admin/perfil` | Dados da conta (somente leitura por enquanto) | ADMIN |
-| `/sucesso.html` | Tela de sucesso em HTML puro (por enquanto é o destino do gestor após entrar) | Logado |
+| `/gestor` | **Início**: boas-vindas e os restaurantes do gestor, cada um com seus cardápios | GESTOR |
+| `/gestor/restaurantes` | Cadastrar um restaurante (o slug é gerado pela API) e editar os dados | GESTOR |
+| `/gestor/restaurantes/:id` | Detalhe do restaurante e **seus cardápios**: criar, editar, ativar/desativar, excluir | GESTOR |
+| `/gestor/perfil` | Dados da conta | GESTOR |
 
-- **Login:** o ADMIN vai para `/admin`; o GESTOR vai para `/sucesso.html` (o painel do gestor ainda não existe).
-  Quem já está logado não vê o formulário de novo.
+- **Login:** cada perfil vai para o seu painel (ADMIN para `/admin`, GESTOR para `/gestor`). Quem já está logado não
+  vê o formulário de novo.
 - **Cadastro:** somente de gestor. A tela não envia perfil, e o backend nunca cria ADMIN por esse caminho.
-- **Painel do admin:** cabeçalho com a logo e o nome da plataforma à esquerda e, à direita, a bolinha com as iniciais do
-  usuário (abre o menu com "Meu perfil" e "Sair"); menu lateral com Início, Restaurantes e Gestores (em telas pequenas
-  vira uma gaveta aberta pelo botão do cabeçalho).
-- **Proteção das rotas:** `/admin/**` exige sessão com perfil ADMIN; sem ela, volta para o login. Se a API devolver 401
-  (token expirado), a sessão é encerrada e o login é aberto.
+- **Painéis:** cabeçalho com a logo e o nome da plataforma à esquerda e, à direita, a bolinha com as iniciais do usuário
+  (menu com "Meu perfil" e "Sair"); menu lateral por perfil (em telas pequenas vira uma gaveta).
+- **Proteção das rotas:** `/admin/**` exige perfil ADMIN e `/gestor/**` exige GESTOR; sem isso, volta para o login. Se
+  a API devolver 401 (token expirado), a sessão é encerrada e o login é aberto.
+- **Cardápios:** um restaurante tem vários cardápios, mas só um fica ativo (é o que o cliente vê no QR code).
+
+### O front não cria regras nem erros
+
+Validações e regras de negócio são **da API** (formato dos campos, nome repetido, "só um cardápio ativo por vez"...).
+Os formulários não validam: enviam e mostram o que a API respondeu, **no campo que ela indicou** (`erros` por campo) ou
+como aviso (toast) quando o erro não é de um campo. A única checagem local é a "confirmação da senha" do cadastro,
+porque a API nem conhece esse campo. A tradução do erro está em `utils/erros.ts`.
 
 ## Arquitetura: composables e componentes
 
@@ -60,13 +69,13 @@ reutilizáveis. As páginas só juntam os dois.
 ```
 src/
 ├── main.tsx, App.tsx          entrada e rotas
-├── routes.ts                  caminhos do painel do admin
-├── types.ts                   tipos da API (Restaurante, Gestor, Usuario...)
+├── routes.ts                  caminhos dos painéis (ROTAS_ADMIN, ROTAS_GESTOR)
+├── types.ts                   tipos da API (Restaurante, Gestor, Cardapio, Usuario...)
 ├── session.ts                 sessão no localStorage
 │
 ├── api/                       chamadas HTTP (uma função por endpoint)
 │   ├── http.ts                cliente único: token, erros (ApiError), 401 -> login
-│   └── auth.ts, restaurantes.ts, gestores.ts
+│   └── auth, restaurantes, gestores, meusRestaurantes, cardapios
 │
 ├── context/                   estado global
 │   ├── AuthContext.tsx        sessão do usuário
@@ -75,27 +84,32 @@ src/
 ├── composables/               lógica reutilizável (hooks)
 │   ├── useAuth, useToast      acesso aos contextos
 │   ├── useAsyncData           carrega dados (carregando / erro / recarregar)
-│   ├── useRestaurantes        lista + criar/atualizar/desativar/reativar
-│   ├── useGestores            lista + criar/atualizar/desativar/reativar
-│   ├── useBusca               filtro de texto em listas
-│   ├── useDisclosure          estado aberto/fechado
-│   ├── useClickOutside        fecha menus ao clicar fora ou apertar Esc
-│   └── useDocumentTitle       título da aba
+│   ├── useRestaurantes        (admin) lista + criar/atualizar/desativar/reativar
+│   ├── useGestores            (admin) lista + criar/atualizar/desativar/reativar
+│   ├── useMeusRestaurantes    (gestor) seus restaurantes + criar/atualizar
+│   ├── useRestauranteDetalhe  (gestor) dados de um restaurante
+│   ├── useCardapios           (gestor) cardápios de um restaurante + criar/atualizar/ativar/excluir
+│   ├── useRestaurantesComCardapios   (gestor) restaurantes com seus cardápios, para o início
+│   ├── useBusca, useDisclosure, useClickOutside, useCopiar, useDocumentTitle
 │
 ├── components/
 │   ├── ui/                    base: Button, TextField, TextAreaField, CheckboxGroup, Modal, ConfirmDialog,
 │   │                          Badge, Avatar, Alert, Spinner, EmptyState, PageHeader, SearchInput, Logo, ícones
-│   ├── layout/                AdminLayout, Header, UserMenu, SideMenu
-│   ├── auth/                  RequireAdmin (proteção de rotas)
-│   ├── restaurantes/          RestauranteForm, RestauranteTable
-│   └── gestores/              GestorForm, GestorTable
+│   ├── layout/                PainelLayout (base), AdminLayout, GestorLayout, Header, UserMenu, SideMenu
+│   ├── auth/                  RequirePerfil (proteção de rotas por perfil)
+│   ├── restaurantes/          RestauranteForm (modo admin ou gestor), RestauranteTable
+│   ├── gestores/              GestorForm, GestorTable
+│   ├── cardapios/             CardapioForm, CardapioCard
+│   └── gestor/                RestauranteCard
 │
 ├── pages/
 │   ├── auth/AuthPage.tsx      login e cadastro
-│   └── admin/                 HomePage, RestaurantesPage, GestoresPage, PerfilPage
+│   ├── admin/                 HomePage, RestaurantesPage, GestoresPage
+│   ├── gestor/                GestorHomePage, GestorRestaurantesPage, RestauranteDetalhePage
+│   └── comum/PerfilPage.tsx   perfil (usado pelos dois painéis)
 │
 ├── utils/                     funções puras (iniciais, slug, tradução de erros da API)
-└── styles/                    base.css (variáveis), auth.css, ui.css, admin.css
+└── styles/                    base.css (variáveis), auth.css, ui.css, admin.css, gestor.css
 ```
 
 Para criar uma nova tela: crie a função em `api/`, o composable em `composables/`, os componentes específicos em
@@ -104,10 +118,13 @@ Para criar uma nova tela: crie a função em `api/`, o composable em `composable
 ## Sessão
 
 Após login/cadastro, a resposta da API (token JWT, dados do usuário e validade) é guardada no `localStorage`, na chave
-`cardapio.sessao` (`src/session.ts`). A tela de sucesso lê a mesma chave. Para o MVP isso basta; se o front passar a
-exibir conteúdo de terceiros, vale reavaliar (um XSS poderia ler o token).
+`cardapio.sessao` (`src/session.ts`). Para o MVP isso basta; se o front passar a exibir conteúdo de terceiros, vale
+reavaliar (um XSS poderia ler o token).
 
 ## Logo
 
 `public/logo.svg` é uma logo **provisória**. Troque pelo arquivo final mantendo o nome (ela aparece em fundo colorido, no
 login e no cabeçalho).
+
+> `public/sucesso.html` (tela de sucesso em HTML puro, da primeira versão) não é mais usada pelo fluxo de login, já que
+> o gestor agora tem o seu painel. Pode ser removida quando você quiser.

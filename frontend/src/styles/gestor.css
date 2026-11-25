@@ -1,0 +1,188 @@
+/* ========== painel do gestor: restaurantes e cardápios ========== */
+
+a.btn {
+  text-decoration: none;
+}
+
+.voltar {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+  text-decoration: none;
+}
+
+.voltar:hover {
+  text-decoration: underline;
+}
+
+.secao__ajuda {
+  margin: -6px 0 14px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- cartão de restaurante ---------- */
+.restaurante-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--cor-superficie);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+}
+
+.restaurante-card__topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.restaurante-card__cor {
+  flex: none;
+  width: 14px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.restaurante-card__titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.restaurante-card__titulo h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.restaurante-card__descricao {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.45;
+}
+
+.restaurante-card__cardapios {
+  padding: 12px 14px;
+  background: var(--cor-fundo-app);
+  border-radius: 12px;
+}
+
+.restaurante-card__rotulo {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+
+.restaurante-card__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restaurante-card__lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.restaurante-card__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* ---------- cartão de cardápio ---------- */
+.cardapio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--cor-superficie);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+}
+
+.cardapio-card--ativo {
+  border-color: var(--cor-primaria);
+  box-shadow:
+    0 0 0 1px var(--cor-primaria),
+    0 10px 26px -14px rgb(230 57 70 / 0.6);
+}
+
+.cardapio-card__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardapio-card__nome {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.cardapio-card__descricao {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.45;
+}
+
+.cardapio-card__numeros {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cardapio-card__aviso {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--cor-sucesso);
+}
+
+.cardapio-card__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ---------- ficha do restaurante (detalhe) ---------- */
+.ficha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+}
+
+.ficha > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.ficha__rotulo {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.ficha .codigo code {
+  overflow-wrap: anywhere;
+  text-align: left;
+}

@@ -53,19 +53,44 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        return comCampo(HttpStatus.CONFLICT, ex.getCampo(), ex.getMessage());
     }
 
     @ExceptionHandler(RequisicaoInvalidaException.class)
     ProblemDetail requisicaoInvalida(RequisicaoInvalidaException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        return comCampo(HttpStatus.BAD_REQUEST, ex.getCampo(), ex.getMessage());
     }
 
-    /** Rede de segurança: unicidade/FK violada que a regra de negócio não antecipou. */
+    /**
+     * Rede de segurança: unicidade/FK violada que a regra de negócio não antecipou (por exemplo, duas
+     * requisições simultâneas). Constraints conhecidas viram mensagens e campos específicos.
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail integridade(DataIntegrityViolationException ex) {
-        log.warn("Violação de integridade: {}", ex.getMostSpecificCause().getMessage());
+        String causa = String.valueOf(ex.getMostSpecificCause().getMessage());
+        log.warn("Violação de integridade: {}", causa);
+        if (causa.contains("uq_cardapio_ativo_por_restaurante")) {
+            return comCampo(HttpStatus.CONFLICT, "ativo", "Este restaurante já tem um cardápio ativo.");
+        }
+        if (causa.contains("uq_cardapio_nome_por_restaurante")) {
+            return comCampo(HttpStatus.CONFLICT, "nome", "Já existe um cardápio com este nome neste restaurante.");
+        }
+        if (causa.contains("restaurante_slug_key") || causa.contains("uq_restaurante_slug")) {
+            return comCampo(HttpStatus.CONFLICT, "slug", "Já existe um restaurante com este slug.");
+        }
+        if (causa.contains("uq_usuario_email")) {
+            return comCampo(HttpStatus.CONFLICT, "email", "Já existe um usuário com este e-mail.");
+        }
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "A operação viola uma regra de integridade dos dados (registro duplicado ou em uso).");
+    }
+
+    /** ProblemDetail com a mensagem também em "erros", quando o erro pertence a um campo do formulário. */
+    private static ProblemDetail comCampo(HttpStatus status, String campo, String mensagem) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, mensagem);
+        if (campo != null) {
+            problema.setProperty("erros", Map.of(campo, mensagem));
+        }
+        return problema;
     }
 }

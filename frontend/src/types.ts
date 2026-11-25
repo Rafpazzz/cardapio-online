@@ -81,3 +81,33 @@ export interface GestorAtualizarInput {
   /** se ausente, os vínculos atuais são mantidos */
   restauranteIds?: string[]
 }
+
+// ---------- restaurantes do gestor ----------
+
+/** Dados que o gestor informa ao criar/editar o próprio restaurante (o slug é gerado pela API). */
+export interface RestauranteGestorInput {
+  nome: string
+  descricao?: string | null
+  telefone?: string | null
+  logoUrl?: string | null
+  corPrimaria?: string | null
+}
+
+// ---------- cardápios ----------
+
+export interface Cardapio {
+  id: string
+  nome: string
+  descricao: string | null
+  /** só um cardápio por restaurante pode estar ativo; é o que o cliente vê no QR code */
+  ativo: boolean
+  totalCategorias: number
+  totalProdutos: number
+}
+
+export interface CardapioInput {
+  nome: string
+  descricao?: string | null
+  /** ausente: ao criar não ativa, ao editar mantém */
+  ativo?: boolean
+}

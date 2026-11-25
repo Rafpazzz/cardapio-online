@@ -8,7 +8,9 @@ public final class CategoriaMapper {
     private CategoriaMapper() {
     }
 
+    /** Precisa de transação aberta (lê o id do cardápio pela associação lazy). */
     public static CategoriaResponse paraResponse(Categoria c) {
-        return new CategoriaResponse(c.getId(), c.getNome(), c.getDescricao(), c.getOrdem(), c.isAtivo());
+        return new CategoriaResponse(c.getId(), c.getCardapio().getId(), c.getNome(), c.getDescricao(), c.getOrdem(),
+                c.isAtivo());
     }
 }

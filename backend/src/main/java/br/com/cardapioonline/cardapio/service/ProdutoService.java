@@ -127,7 +127,7 @@ public class ProdutoService {
 
     private Categoria categoriaDoRestaurante(UUID restauranteId, UUID categoriaId) {
         return categorias.findByIdAndRestauranteId(categoriaId, restauranteId)
-                .orElseThrow(() -> new RequisicaoInvalidaException("Categoria não encontrada neste restaurante"));
+                .orElseThrow(() -> new RequisicaoInvalidaException("categoriaId", "Categoria não encontrada neste restaurante"));
     }
 
     private static void aplicar(Produto p, ProdutoRequest req) {

@@ -5,14 +5,25 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CategoriaRepository extends JpaRepository<Categoria, UUID> {
 
-    List<Categoria> findByRestauranteIdOrderByOrdemAscNomeAsc(UUID restauranteId);
+    List<Categoria> findByCardapioIdOrderByOrdemAscNomeAsc(UUID cardapioId);
 
+    Optional<Categoria> findByIdAndCardapioIdAndRestauranteId(UUID id, UUID cardapioId, UUID restauranteId);
+
+    /** Usado ao cadastrar produtos: a categoria precisa ser do restaurante. */
     Optional<Categoria> findByIdAndRestauranteId(UUID id, UUID restauranteId);
 
-    boolean existsByRestauranteIdAndNomeIgnoreCase(UUID restauranteId, String nome);
+    boolean existsByCardapioIdAndNomeIgnoreCase(UUID cardapioId, String nome);
 
-    boolean existsByRestauranteIdAndNomeIgnoreCaseAndIdNot(UUID restauranteId, String nome, UUID id);
+    boolean existsByCardapioIdAndNomeIgnoreCaseAndIdNot(UUID cardapioId, String nome, UUID id);
+
+    long countByCardapioId(UUID cardapioId);
+
+    /** Linhas {cardapioId, quantidade} para todos os cardápios do restaurante. */
+    @Query("select c.cardapio.id, count(c) from Categoria c where c.restauranteId = :restauranteId group by c.cardapio.id")
+    List<Object[]> contarPorCardapio(@Param("restauranteId") UUID restauranteId);
 }

@@ -1,5 +1,6 @@
 package br.com.cardapioonline.restaurante.service;
 
+import br.com.cardapioonline.common.AcessoRestaurante;
 import br.com.cardapioonline.common.ConflitoException;
 import br.com.cardapioonline.common.NaoEncontradoException;
 import br.com.cardapioonline.common.RequisicaoInvalidaException;
@@ -11,6 +12,7 @@ import br.com.cardapioonline.restaurante.dto.response.RestauranteResumo;
 import br.com.cardapioonline.restaurante.entity.Restaurante;
 import br.com.cardapioonline.restaurante.mapper.RestauranteMapper;
 import br.com.cardapioonline.restaurante.repository.RestauranteRepository;
+import java.text.Normalizer;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -28,9 +30,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class RestauranteService {
 
     private final RestauranteRepository restaurantes;
+    private final AcessoRestaurante acesso;
 
-    public RestauranteService(RestauranteRepository restaurantes) {
+    public RestauranteService(RestauranteRepository restaurantes, AcessoRestaurante acesso) {
         this.restaurantes = restaurantes;
+        this.acesso = acesso;
     }
 
     // ---------- consultas usadas por outros módulos ----------
@@ -55,7 +59,7 @@ public class RestauranteService {
         Set<UUID> faltando = new HashSet<>(ids);
         restaurantes.findAllById(ids).forEach(r -> faltando.remove(r.getId()));
         if (!faltando.isEmpty()) {
-            throw new RequisicaoInvalidaException("Restaurante(s) inexistente(s): " + faltando);
+            throw new RequisicaoInvalidaException("restauranteIds", "Restaurante(s) inexistente(s): " + faltando);
         }
     }
 
@@ -126,6 +130,19 @@ public class RestauranteService {
 
     // ---------- GESTOR ----------
 
+    /**
+     * O gestor cria o próprio restaurante: o slug é gerado a partir do nome (único) e o gestor já fica
+     * vinculado a ele. Tudo na mesma transação.
+     */
+    @Transactional
+    public RestauranteResponse criarPeloGestor(UUID usuarioId, RestauranteGestorRequest req) {
+        Restaurante r = new Restaurante(req.nome().trim(), gerarSlugUnico(req.nome()));
+        aplicarDadosBasicos(r, req.descricao(), req.telefone(), req.logoUrl(), req.corPrimaria());
+        Restaurante salvo = restaurantes.save(r);
+        acesso.vincular(usuarioId, salvo.getId());
+        return RestauranteMapper.paraResponse(salvo);
+    }
+
     @Transactional
     public RestauranteResponse atualizarPeloGestor(UUID id, RestauranteGestorRequest req) {
         Restaurante r = buscarEntidade(id);
@@ -152,7 +169,27 @@ public class RestauranteService {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
+    /** "Pizzaria do Zé" -> "pizzaria-do-ze"; se já existir, "pizzaria-do-ze-2", "-3"... */
+    private String gerarSlugUnico(String nome) {
+        String base = Normalizer.normalize(nome, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (base.length() > 70) {
+            base = base.substring(0, 70).replaceAll("-+$", "");
+        }
+        if (base.isEmpty()) {
+            base = "restaurante";
+        }
+        String slug = base;
+        for (int n = 2; restaurantes.existsBySlug(slug); n++) {
+            slug = base + "-" + n;
+        }
+        return slug;
+    }
+
     private static ConflitoException slugEmUso(String slug) {
-        return new ConflitoException("Já existe um restaurante com o slug '" + slug + "'");
+        return new ConflitoException("slug", "Já existe um restaurante com o slug '" + slug + "'");
     }
 }

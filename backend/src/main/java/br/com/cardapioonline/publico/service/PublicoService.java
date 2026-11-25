@@ -27,7 +27,7 @@ public class PublicoService {
     public CardapioPublicoResponse cardapio(String codigo) {
         UUID restauranteId = parse(codigo, "Cardápio não encontrado");
         RestaurantePublicoResponse restaurante = restaurantes.buscarAtivoPublico(restauranteId);
-        return new CardapioPublicoResponse(restaurante, cardapio.cardapio(restauranteId));
+        return new CardapioPublicoResponse(restaurante, cardapio.cardapioAtivo(restauranteId));
     }
 
     public ProdutoPublicoResponse produto(String codigo, String produtoCodigo) {

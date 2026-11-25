@@ -5,3 +5,12 @@ export const ROTAS_ADMIN = {
   gestores: '/admin/gestores',
   perfil: '/admin/perfil',
 } as const
+
+/** Rotas do painel do gestor. */
+export const ROTAS_GESTOR = {
+  inicio: '/gestor',
+  restaurantes: '/gestor/restaurantes',
+  perfil: '/gestor/perfil',
+  /** detalhe de um restaurante (com os cardápios dele) */
+  restaurante: (id: string) => `/gestor/restaurantes/${id}`,
+} as const

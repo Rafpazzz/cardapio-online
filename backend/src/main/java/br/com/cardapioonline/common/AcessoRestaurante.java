@@ -17,6 +17,9 @@ public interface AcessoRestaurante {
     /** Ids dos restaurantes do usuário; vazio se o usuário estiver inativo. */
     Set<UUID> restauranteIdsDe(UUID usuarioId);
 
+    /** Vincula o usuário (gestor) ao restaurante. Participa da transação de quem chama. */
+    void vincular(UUID usuarioId, UUID restauranteId);
+
     default void exigir(Jwt jwt, UUID restauranteId) {
         exigir(usuarioId(jwt), restauranteId);
     }

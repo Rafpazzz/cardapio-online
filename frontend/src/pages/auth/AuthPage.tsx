@@ -1,40 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { cadastrar, login } from '../../api/auth'
-import { ApiError } from '../../api/http'
 import { useAuth } from '../../composables/useAuth'
 import { useDocumentTitle } from '../../composables/useDocumentTitle'
-import { salvarSessao } from '../../session'
-import { ROTAS_ADMIN } from '../../routes'
+import { ROTAS_ADMIN, ROTAS_GESTOR } from '../../routes'
+import { traduzirErro } from '../../utils/erros'
 import type { Perfil } from '../../types'
 
-/** Quem já está logado não vê o formulário: o admin vai para o painel, o gestor para a tela de sucesso. */
+/** Quem já está logado não vê o formulário: cada perfil vai para o seu painel. */
 function JaLogado({ perfil }: { perfil: Perfil }) {
-  useEffect(() => {
-    if (perfil !== 'ADMIN') window.location.replace('/sucesso.html')
-  }, [perfil])
-  return perfil === 'ADMIN' ? <Navigate to={ROTAS_ADMIN.inicio} replace /> : null
+  return <Navigate to={perfil === 'ADMIN' ? ROTAS_ADMIN.inicio : ROTAS_GESTOR.inicio} replace />
 }
 
 type Modo = 'login' | 'cadastro'
 type Campo = 'nome' | 'email' | 'senha' | 'confirmacao'
 type Erros = Partial<Record<Campo, string>>
-
-const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-function validar(modo: Modo, nome: string, email: string, senha: string, confirmacao: string): Erros {
-  const erros: Erros = {}
-  if (modo === 'cadastro' && nome.trim().length < 2) erros.nome = 'Informe seu nome.'
-  if (!EMAIL_VALIDO.test(email.trim())) erros.email = 'Informe um e-mail válido.'
-  if (modo === 'login') {
-    if (!senha) erros.senha = 'Informe sua senha.'
-  } else {
-    if (senha.length < 8) erros.senha = 'A senha deve ter pelo menos 8 caracteres.'
-    else if (senha.length > 72) erros.senha = 'A senha deve ter no máximo 72 caracteres.'
-    if (confirmacao !== senha) erros.confirmacao = 'As senhas não conferem.'
-  }
-  return erros
-}
 
 export default function AuthPage() {
   useDocumentTitle('Entrar')
@@ -65,35 +45,23 @@ export default function AuthPage() {
     evento.preventDefault()
     setErroGeral('')
 
-    const encontrados = validar(modo, nome, email, senha, confirmacao)
-    setErros(encontrados)
-    if (Object.keys(encontrados).length > 0) return
+    // a confirmação da senha só existe na tela (a API não a conhece); todo o resto é validado pela API
+    if (ehCadastro && confirmacao !== senha) {
+      setErros({ confirmacao: 'As senhas não conferem.' })
+      return
+    }
+    setErros({})
 
     setEnviando(true)
     try {
       const resposta = ehCadastro
         ? await cadastrar(nome.trim(), email.trim(), senha)
         : await login(email.trim(), senha)
-      if (resposta.usuario.perfil === 'ADMIN') {
-        entrar(resposta) // a sessão muda e a tela redireciona para o painel do admin
-      } else {
-        // o painel do gestor ainda não existe: vai para a tela de sucesso (HTML puro)
-        salvarSessao(resposta)
-        window.location.assign(`/sucesso.html?acao=${modo}`)
-      }
+      entrar(resposta) // a sessão muda e a tela redireciona para o painel do perfil
     } catch (erro) {
-      if (erro instanceof ApiError) {
-        if (erro.status === 409) setErros({ email: 'Este e-mail já está cadastrado.' })
-        else if (erro.status === 400 && Object.keys(erro.fieldErrors).length > 0) {
-          setErros({
-            nome: erro.fieldErrors.nome,
-            email: erro.fieldErrors.email,
-            senha: erro.fieldErrors.senha,
-          })
-        } else setErroGeral(erro.message)
-      } else {
-        setErroGeral('Ocorreu um erro inesperado.')
-      }
+      const { geral, campos } = traduzirErro(erro)
+      setErroGeral(geral)
+      setErros(campos as Erros)
       setEnviando(false)
     }
   }

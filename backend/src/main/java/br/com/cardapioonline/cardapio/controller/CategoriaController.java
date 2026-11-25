@@ -20,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Categorias de um cardápio de um restaurante do gestor. */
 @RestController
-@RequestMapping("/api/gestor/restaurantes/{restauranteId}/categorias")
+@RequestMapping("/api/gestor/restaurantes/{restauranteId}/cardapios/{cardapioId}/categorias")
 public class CategoriaController {
 
     private final CategoriaService service;
@@ -33,37 +34,39 @@ public class CategoriaController {
     }
 
     @GetMapping
-    public List<CategoriaResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId) {
+    public List<CategoriaResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioId) {
         acesso.exigir(jwt, restauranteId);
-        return service.listar(restauranteId);
+        return service.listar(restauranteId, cardapioId);
     }
 
     @GetMapping("/{id}")
     public CategoriaResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
-            @PathVariable UUID id) {
+            @PathVariable UUID cardapioId, @PathVariable UUID id) {
         acesso.exigir(jwt, restauranteId);
-        return service.buscar(restauranteId, id);
+        return service.buscar(restauranteId, cardapioId, id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoriaResponse criar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
-            @Valid @RequestBody CategoriaRequest req) {
+            @PathVariable UUID cardapioId, @Valid @RequestBody CategoriaRequest req) {
         acesso.exigir(jwt, restauranteId);
-        return service.criar(restauranteId, req);
+        return service.criar(restauranteId, cardapioId, req);
     }
 
     @PutMapping("/{id}")
     public CategoriaResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
-            @PathVariable UUID id, @Valid @RequestBody CategoriaRequest req) {
+            @PathVariable UUID cardapioId, @PathVariable UUID id, @Valid @RequestBody CategoriaRequest req) {
         acesso.exigir(jwt, restauranteId);
-        return service.atualizar(restauranteId, id, req);
+        return service.atualizar(restauranteId, cardapioId, id, req);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId, @PathVariable UUID id) {
+    public void remover(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioId, @PathVariable UUID id) {
         acesso.exigir(jwt, restauranteId);
-        service.remover(restauranteId, id);
+        service.remover(restauranteId, cardapioId, id);
     }
 }

@@ -58,5 +58,6 @@ export const http = {
   get: <T>(caminho: string) => requisitar<T>('GET', caminho),
   post: <T>(caminho: string, corpo: unknown) => requisitar<T>('POST', caminho, corpo),
   put: <T>(caminho: string, corpo: unknown) => requisitar<T>('PUT', caminho, corpo),
+  patch: <T>(caminho: string, corpo: unknown) => requisitar<T>('PATCH', caminho, corpo),
   delete: <T = void>(caminho: string) => requisitar<T>('DELETE', caminho),
 }

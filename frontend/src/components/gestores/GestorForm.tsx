@@ -23,10 +23,7 @@ interface GestorFormProps {
   aoCancelar: () => void
 }
 
-type Erros = Partial<Record<'nome' | 'email' | 'senha', string>>
-
-const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
+/** Formulário de gestor. Os erros exibidos vêm da API, no campo que ela indicou (o front não valida). */
 export default function GestorForm({ inicial, restaurantes, aoSalvar, aoCancelar }: GestorFormProps) {
   const editando = !!inicial
   const [nome, setNome] = useState(inicial?.nome ?? '')
@@ -34,34 +31,21 @@ export default function GestorForm({ inicial, restaurantes, aoSalvar, aoCancelar
   const [senha, setSenha] = useState('')
   const [ativo, setAtivo] = useState(inicial?.ativo ?? true)
   const [vinculos, setVinculos] = useState<string[]>(inicial?.restaurantes.map((r) => r.id) ?? [])
-  const [erros, setErros] = useState<Erros>({})
+  const [erros, setErros] = useState<Record<string, string>>({})
   const [erroGeral, setErroGeral] = useState('')
   const [enviando, setEnviando] = useState(false)
-
-  function validar(): Erros {
-    const e: Erros = {}
-    if (!nome.trim()) e.nome = 'Informe o nome.'
-    if (!EMAIL_VALIDO.test(email.trim())) e.email = 'Informe um e-mail válido.'
-    if (!editando && senha.length < 8) e.senha = 'A senha deve ter pelo menos 8 caracteres.'
-    else if (editando && senha && senha.length < 8) e.senha = 'A nova senha deve ter pelo menos 8 caracteres.'
-    else if (senha.length > 72) e.senha = 'A senha deve ter no máximo 72 caracteres.'
-    return e
-  }
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
     setErroGeral('')
-    const encontrados = validar()
-    setErros(encontrados)
-    if (Object.keys(encontrados).length > 0) return
-
+    setErros({})
     setEnviando(true)
     try {
-      await aoSalvar({ nome: nome.trim(), email: email.trim(), senha, ativo, restauranteIds: vinculos })
+      await aoSalvar({ nome, email, senha, ativo, restauranteIds: vinculos })
     } catch (e) {
-      const { geral, campos } = traduzirErro(e, { email: 'Este e-mail já está em uso por outro usuário.' })
+      const { geral, campos } = traduzirErro(e)
       setErroGeral(geral)
-      setErros(campos as Erros)
+      setErros(campos)
       setEnviando(false)
     }
   }
@@ -100,7 +84,7 @@ export default function GestorForm({ inicial, restaurantes, aoSalvar, aoCancelar
         value={senha}
         onChange={(e) => setSenha(e.target.value)}
         erro={erros.senha}
-        dica={editando ? 'Deixe em branco para manter a senha atual.' : 'Mínimo de 8 caracteres.'}
+        dica={editando ? 'Deixe em branco para manter a senha atual.' : undefined}
         maxLength={72}
         autoComplete="new-password"
       />
@@ -110,8 +94,9 @@ export default function GestorForm({ inicial, restaurantes, aoSalvar, aoCancelar
         opcoes={opcoes}
         selecionados={vinculos}
         aoMudar={setVinculos}
-        vazio="Nenhum restaurante cadastrado ainda. Cadastre um restaurante primeiro para vincular."
+        vazio="Nenhum restaurante cadastrado ainda."
       />
+      {erros.restauranteIds && <span className="campo__erro">{erros.restauranteIds}</span>}
 
       {editando && (
         <label className="checkbox">

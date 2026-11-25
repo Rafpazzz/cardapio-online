@@ -4,14 +4,14 @@ Plataforma de cardápio digital para restaurantes. O cliente final escaneia um *
 celular e vê cada produto em **2D (foto) e 3D/AR**. Cada restaurante gerencia o próprio cardápio em um painel, e a
 plataforma é administrada por um painel de admin.
 
-> Projeto em fase de **MVP**. O backend está pronto; o front-end está começando (telas de login, cadastro e sucesso).
+> Projeto em fase de **MVP**. O backend está pronto; o front-end já tem login, cadastro, painel do admin e painel do gestor (restaurantes e cardápios).
 
 ## Áreas do sistema
 
 | Área | Quem usa | O que faz | Status |
 |---|---|---|---|
 | **Admin** | Dono da plataforma | Cadastra restaurantes e gestores, define os vínculos | API pronta |
-| **Gestor** | Cliente do dono (restaurante) | Gerencia categorias, produtos, fotos e modelos 3D | API pronta |
+| **Gestor** | Cliente do dono (restaurante) | Cria seus restaurantes e os cardápios de cada um (só um ativo por vez); depois, categorias, produtos, fotos e modelos 3D | API pronta; painel com restaurantes e cardápios |
 | **Cliente final** | Quem lê o QR code | Vê o cardápio e abre o produto em 2D/3D (sem login) | API pronta |
 | Pedidos | Cliente final e gestor | Pedido com observações (ex.: "sem cebola") | Planejado |
 
@@ -23,7 +23,7 @@ plataforma é administrada por um painel de admin.
 | Banco de dados | PostgreSQL 18 + Flyway (migrations) | Pronto |
 | Autenticação | JWT stateless (Spring Security), perfis ADMIN e GESTOR | Pronto |
 | Documentação da API | Swagger UI (springdoc-openapi) | Pronto |
-| Front-end | React 19 + TypeScript + Vite (tela de sucesso em HTML puro) | Em andamento: login, cadastro e sucesso |
+| Front-end | React 19 + TypeScript + Vite | Em andamento: login, painel do admin e painel do gestor |
 | Visualização 2D/3D | `<model-viewer>` (Google): rotação, zoom e AR no celular, a partir de arquivos `.glb`/`.usdz` | Planejado |
 
 Os detalhes de cada parte (versões, módulos, segurança, telas) estão no README dela.
@@ -104,6 +104,6 @@ Mais detalhes em [frontend/README.md](frontend/README.md).
 
 ## Próximos passos
 
-1. Front-end React: painel do admin, painel do gestor (incluindo o cadastro do restaurante) e cardápio do cliente (2D/3D).
+1. Front-end React: categorias e produtos dentro do cardápio (painel do gestor) e o cardápio do cliente (2D/3D).
 2. Módulo de pedidos, com campo de observações.
 3. Upload de fotos e modelos 3D, e geração do QR code pelo gestor.

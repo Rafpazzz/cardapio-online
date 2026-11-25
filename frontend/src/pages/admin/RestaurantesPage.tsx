@@ -117,6 +117,7 @@ export default function RestaurantesPage() {
         aoFechar={() => setJanela(null)}
       >
         <RestauranteForm
+          modo="admin"
           inicial={janela?.tipo === 'editar' ? janela.restaurante : undefined}
           aoSalvar={salvar}
           aoCancelar={() => setJanela(null)}

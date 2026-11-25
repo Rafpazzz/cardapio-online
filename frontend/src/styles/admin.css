@@ -208,6 +208,13 @@
   letter-spacing: -0.01em;
 }
 
+/* botões de ação do título (ex.: "Editar restaurante" e "Novo cardápio") */
+.pagina__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .pagina__descricao {
   margin: 6px 0 0;
   max-width: 62ch;

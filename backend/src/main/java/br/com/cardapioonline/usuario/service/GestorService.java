@@ -103,6 +103,6 @@ public class GestorService {
     }
 
     private static ConflitoException emailEmUso(String email) {
-        return new ConflitoException("Já existe um usuário com o e-mail '" + email + "'");
+        return new ConflitoException("email", "Já existe um usuário com o e-mail '" + email + "'");
     }
 }

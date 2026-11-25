@@ -22,17 +22,23 @@ public interface ProdutoRepository extends JpaRepository<Produto, UUID> {
 
     boolean existsByCategoriaId(UUID categoriaId);
 
-    /** Produtos que o cliente final pode ver (produto e categoria ativos), na ordem do cardápio. */
+    /** Produtos visíveis ao cliente final em um cardápio (produto e categoria ativos), na ordem do cardápio. */
     @Query("""
             select p from Produto p join fetch p.categoria c left join fetch p.midias
-            where p.restauranteId = :restauranteId and p.ativo = true and c.ativo = true
+            where c.cardapio.id = :cardapioId and p.ativo = true and c.ativo = true
             order by c.ordem, c.nome, p.ordem, p.nome
             """)
-    List<Produto> findVisiveisDoRestaurante(@Param("restauranteId") UUID restauranteId);
+    List<Produto> findVisiveisDoCardapio(@Param("cardapioId") UUID cardapioId);
 
+    /** Um produto visível ao cliente final: ativo, em categoria ativa e no cardápio ATIVO do restaurante. */
     @Query("""
             select p from Produto p join fetch p.categoria c left join fetch p.midias
             where p.id = :id and p.restauranteId = :restauranteId and p.ativo = true and c.ativo = true
+              and c.cardapio.ativo = true
             """)
     List<Produto> findVisivel(@Param("id") UUID id, @Param("restauranteId") UUID restauranteId);
+
+    /** Linhas {cardapioId, quantidade de produtos} para todos os cardápios do restaurante. */
+    @Query("select p.categoria.cardapio.id, count(p) from Produto p where p.restauranteId = :restauranteId group by p.categoria.cardapio.id")
+    List<Object[]> contarPorCardapio(@Param("restauranteId") UUID restauranteId);
 }
