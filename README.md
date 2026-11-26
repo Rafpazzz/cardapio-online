@@ -78,6 +78,10 @@ Login do admin: o `ADMIN_EMAIL` e o `ADMIN_PASSWORD` do `.env` (criado na primei
 
 O banco do Docker é separado do seu PostgreSQL local (que continua livre na porta 5432).
 
+**Escanear o QR code com o celular:** o QR abre o endereço em que você acessou o painel, e `localhost` não existe no celular.
+Abra o painel pelo IP do computador na rede Wi-Fi (ex.: `http://192.168.0.10:5173`) ou defina `VITE_PUBLIC_BASE_URL` no `.env`
+(com o celular na mesma rede).
+
 ## Como começar sem Docker (backend)
 
 Pré-requisitos: JDK 21 e PostgreSQL com o banco `cardapio_online` criado.

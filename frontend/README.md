@@ -1,7 +1,8 @@
 # Cardápio Online: Front-end
 
-Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin** e o **painel do gestor** (restaurantes e
-cardápios). Faltam a gestão de categorias e produtos dentro do cardápio e o cardápio do cliente final.
+Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin**, o **painel do gestor** (restaurantes e
+cardápios, com QR code) e o **cardápio público** do cliente final (foto 2D e modelo 3D/AR). Falta a gestão de
+categorias e produtos dentro do cardápio, pelo painel.
 
 ## Stack
 
@@ -44,6 +45,8 @@ Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), en
 | `/gestor/restaurantes` | Cadastrar um restaurante (o slug é gerado pela API) e editar os dados | GESTOR |
 | `/gestor/restaurantes/:id` | Detalhe do restaurante e **seus cardápios**: criar, editar, ativar/desativar, excluir | GESTOR |
 | `/gestor/perfil` | Dados da conta | GESTOR |
+| `/r/:codigo` | **Cardápio público** (aberto pelo QR code): o cardápio ativo do restaurante, para o cliente final | Público |
+| `/r/:codigo/produtos/:id` | Página do produto: foto (2D) e modelo 3D/AR (`<model-viewer>`), com alternador | Público |
 
 - **Login:** cada perfil vai para o seu painel (ADMIN para `/admin`, GESTOR para `/gestor`). Quem já está logado não
   vê o formulário de novo.
@@ -53,6 +56,11 @@ Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), en
 - **Proteção das rotas:** `/admin/**` exige perfil ADMIN e `/gestor/**` exige GESTOR; sem isso, volta para o login. Se
   a API devolver 401 (token expirado), a sessão é encerrada e o login é aberto.
 - **Cardápios:** um restaurante tem vários cardápios, mas só um fica ativo (é o que o cliente vê no QR code).
+- **QR code:** na página do restaurante, o gestor vê o QR code (um por restaurante, aponta para `/r/{codigo}`), pode
+  baixar o PNG para imprimir e copiar o link. Trocar o cardápio ativo troca o que o mesmo QR mostra.
+- **Escanear com o celular:** o QR usa o endereço em que o painel foi aberto. `localhost` não funciona no celular; abra o
+  painel pelo IP do computador na rede (ex.: `http://192.168.0.10:5173`) ou defina `VITE_PUBLIC_BASE_URL` no `.env` da raiz.
+  O servidor de desenvolvimento já aceita acesso pelo IP (`allowedHosts`). O celular precisa estar na mesma rede Wi-Fi.
 
 ### O front não cria regras nem erros
 
@@ -100,16 +108,18 @@ src/
 │   ├── restaurantes/          RestauranteForm (modo admin ou gestor), RestauranteTable
 │   ├── gestores/              GestorForm, GestorTable
 │   ├── cardapios/             CardapioForm, CardapioCard
-│   └── gestor/                RestauranteCard
+│   ├── gestor/                RestauranteCard, QrCodeCard
+│   └── publico/               ProdutoCard, Visualizador3D
 │
 ├── pages/
 │   ├── auth/AuthPage.tsx      login e cadastro
 │   ├── admin/                 HomePage, RestaurantesPage, GestoresPage
 │   ├── gestor/                GestorHomePage, GestorRestaurantesPage, RestauranteDetalhePage
+│   ├── publico/               CardapioPublicoPage, ProdutoPublicoPage (cliente final, sem login)
 │   └── comum/PerfilPage.tsx   perfil (usado pelos dois painéis)
 │
 ├── utils/                     funções puras (iniciais, slug, tradução de erros da API)
-└── styles/                    base.css (variáveis), auth.css, ui.css, admin.css, gestor.css
+└── styles/                    base.css (variáveis), auth.css, ui.css, admin.css, gestor.css, publico.css
 ```
 
 Para criar uma nova tela: crie a função em `api/`, o composable em `composables/`, os componentes específicos em

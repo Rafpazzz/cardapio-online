@@ -12,6 +12,8 @@ import PerfilPage from './pages/comum/PerfilPage'
 import GestorHomePage from './pages/gestor/GestorHomePage'
 import GestorRestaurantesPage from './pages/gestor/GestorRestaurantesPage'
 import RestauranteDetalhePage from './pages/gestor/RestauranteDetalhePage'
+import CardapioPublicoPage from './pages/publico/CardapioPublicoPage'
+import ProdutoPublicoPage from './pages/publico/ProdutoPublicoPage'
 
 export default function App() {
   return (
@@ -20,6 +22,10 @@ export default function App() {
         <ToastProvider>
           <Routes>
             <Route path="/" element={<AuthPage />} />
+
+            {/* cliente final (QR code): aberto, sem login */}
+            <Route path="/r/:codigo" element={<CardapioPublicoPage />} />
+            <Route path="/r/:codigo/produtos/:produtoId" element={<ProdutoPublicoPage />} />
 
             {/* painel do admin: só entra com sessão de perfil ADMIN */}
             <Route element={<RequirePerfil perfil="ADMIN" />}>

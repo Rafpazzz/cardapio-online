@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/http'
 import CardapioCard from '../../components/cardapios/CardapioCard'
 import CardapioForm from '../../components/cardapios/CardapioForm'
+import QrCodeCard from '../../components/gestor/QrCodeCard'
 import RestauranteForm from '../../components/restaurantes/RestauranteForm'
 import Alert from '../../components/ui/Alert'
 import Button from '../../components/ui/Button'
@@ -131,6 +132,8 @@ export default function RestauranteDetalhePage() {
           </button>
         </div>
       </section>
+
+      <QrCodeCard codigo={restaurante.id} nomeArquivo={restaurante.slug} />
 
       <section>
         <h2 className="secao__titulo">Cardápios</h2>

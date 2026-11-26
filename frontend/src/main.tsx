@@ -6,6 +6,7 @@ import './styles/auth.css'
 import './styles/ui.css'
 import './styles/admin.css'
 import './styles/gestor.css'
+import './styles/publico.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

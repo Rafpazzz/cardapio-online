@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
+      // permite abrir pelo IP do computador na rede (para escanear o QR code com o celular)
+      allowedHosts: true,
       proxy: {
         '/api': env.VITE_PROXY_TARGET || 'http://localhost:8080',
       },
