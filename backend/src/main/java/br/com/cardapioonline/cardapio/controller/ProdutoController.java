@@ -4,12 +4,14 @@ import br.com.cardapioonline.cardapio.dto.request.DisponibilidadeRequest;
 import br.com.cardapioonline.cardapio.dto.request.MidiaRequest;
 import br.com.cardapioonline.cardapio.dto.request.ProdutoRequest;
 import br.com.cardapioonline.cardapio.dto.response.ProdutoResponse;
+import br.com.cardapioonline.cardapio.enums.TipoMidia;
 import br.com.cardapioonline.cardapio.service.ProdutoService;
 import br.com.cardapioonline.common.AcessoRestaurante;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,8 +23,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/gestor/restaurantes/{restauranteId}/produtos")
@@ -86,6 +90,17 @@ public class ProdutoController {
             @PathVariable UUID id, @Valid @RequestBody MidiaRequest req) {
         acesso.exigir(jwt, restauranteId);
         return service.adicionarMidia(restauranteId, id, req);
+    }
+
+    /** Envio de foto ou modelo 3D do dispositivo (multipart): a API guarda o arquivo e cria a mídia. */
+    @PostMapping(path = "/{id}/midias/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProdutoResponse enviarMidia(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id, @RequestParam TipoMidia tipo,
+            @RequestParam(required = false) Boolean principal,
+            @RequestPart(name = "arquivo", required = false) MultipartFile arquivo) {
+        acesso.exigir(jwt, restauranteId);
+        return service.adicionarMidiaArquivo(restauranteId, id, tipo, principal, arquivo);
     }
 
     @DeleteMapping("/{id}/midias/{midiaId}")

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import {
   adicionarMidia,
+  enviarMidia,
   alterarDisponibilidade,
   atualizarProduto,
   criarProduto,
@@ -8,7 +9,7 @@ import {
   listarProdutosDoCardapio,
   removerMidia,
 } from '../api/produtos'
-import type { MidiaInput, ProdutoInput } from '../types'
+import type { MidiaArquivoInput, MidiaInput, ProdutoInput } from '../types'
 import { useAsyncData } from './useAsyncData'
 
 /** Produtos de um cardápio e as ações sobre eles (inclui as mídias 2D/3D). Recarrega a lista após cada ação. */
@@ -62,6 +63,15 @@ export function useProdutos(restauranteId: string, cardapioId: string) {
     [restauranteId, recarregar],
   )
 
+  const incluirMidiaArquivo = useCallback(
+    async (produtoId: string, dados: MidiaArquivoInput) => {
+      const atualizado = await enviarMidia(restauranteId, produtoId, dados)
+      await recarregar()
+      return atualizado
+    },
+    [restauranteId, recarregar],
+  )
+
   const excluirMidia = useCallback(
     async (produtoId: string, midiaId: string) => {
       const atualizado = await removerMidia(restauranteId, produtoId, midiaId)
@@ -81,6 +91,7 @@ export function useProdutos(restauranteId: string, cardapioId: string) {
     alterarEmFalta,
     excluir,
     incluirMidia,
+    incluirMidiaArquivo,
     excluirMidia,
   }
 }

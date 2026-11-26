@@ -364,7 +364,24 @@ a.btn {
 .midias__nova {
   display: grid;
   grid-template-columns: 200px 1fr;
+  align-items: end;
   gap: 12px;
+}
+
+.midias__origem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.midias__arquivo {
+  width: 100%;
+  padding: 8px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (max-width: 560px) {

@@ -44,7 +44,7 @@ Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), en
 | `/gestor` | **Início**: boas-vindas e os restaurantes do gestor, cada um com seus cardápios | GESTOR |
 | `/gestor/restaurantes` | Cadastrar um restaurante (o slug é gerado pela API) e editar os dados | GESTOR |
 | `/gestor/restaurantes/:id` | Detalhe do restaurante e **seus cardápios**: criar, editar, ativar/desativar, excluir | GESTOR |
-| `/gestor/restaurantes/:id/cardapios/:cardapioId` | **Edição do cardápio** (abre pelo botão "Editar cardápio"): editar dados, ativar/desativar, e gerenciar **categorias** e **produtos** (preço, em falta, visibilidade, fotos e modelos 3D por URL) | GESTOR |
+| `/gestor/restaurantes/:id/cardapios/:cardapioId` | **Edição do cardápio** (abre pelo botão "Editar cardápio"): editar dados, ativar/desativar, e gerenciar **categorias** e **produtos** (preço, em falta, visibilidade, fotos e modelos 3D enviados do dispositivo ou por URL) | GESTOR |
 | `/gestor/perfil` | Dados da conta | GESTOR |
 | `/r/:codigo` | **Cardápio público** (aberto pelo QR code): o cardápio ativo do restaurante, para o cliente final | Público |
 | `/r/:codigo/produtos/:id` | Página do produto: foto (2D) e modelo 3D/AR (`<model-viewer>`), com alternador | Público |
@@ -136,6 +136,12 @@ Para criar uma nova tela: crie a função em `api/`, o composable em `composable
 Após login/cadastro, a resposta da API (token JWT, dados do usuário e validade) é guardada no `localStorage`, na chave
 `cardapio.sessao` (`src/session.ts`). Para o MVP isso basta; se o front passar a exibir conteúdo de terceiros, vale
 reavaliar (um XSS poderia ler o token).
+
+## Fotos e modelos 3D de demonstração
+
+A pasta [`imagens-teste/`](../imagens-teste/LEIA-ME.md) (na raiz do repositório, fora do front-end) guarda fotos e modelos 3D
+de teste. Em desenvolvimento, o Vite as serve em `/imagens-teste/...` (plugin em `vite.config.ts`, com a pasta vinda de
+`IMAGENS_TESTE_DIR`; o Docker Compose a monta em `/imagens-teste`). Só entrega arquivos de imagem/modelo dessa pasta.
 
 ## Logo
 

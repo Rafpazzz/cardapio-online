@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Erros em formato RFC 7807 (ProblemDetail). A validação (400) já é tratada pela classe base. */
@@ -34,6 +35,15 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos");
         problema.setProperty("erros", erros);
         return handleExceptionInternal(ex, problema, headers, status, request);
+    }
+
+    /** Arquivo maior que o limite do servidor: 413 com a mensagem no campo "arquivo". */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail problema = comCampo(HttpStatus.CONTENT_TOO_LARGE, "arquivo",
+                "O arquivo é grande demais. Escolha um arquivo menor.");
+        return handleExceptionInternal(ex, problema, headers, HttpStatus.CONTENT_TOO_LARGE, request);
     }
 
     @ExceptionHandler(CredenciaisInvalidasException.class)

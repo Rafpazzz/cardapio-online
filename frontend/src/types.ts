@@ -192,6 +192,13 @@ export interface MidiaInput {
   principal?: boolean
 }
 
+/** Foto ou modelo 3D escolhido no dispositivo do gestor. */
+export interface MidiaArquivoInput {
+  tipo: TipoMidia
+  arquivo: File
+  principal?: boolean
+}
+
 export interface Produto {
   id: string
   categoriaId: string

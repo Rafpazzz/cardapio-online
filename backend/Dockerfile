@@ -19,6 +19,8 @@ WORKDIR /app
 
 RUN useradd --system --uid 1001 spring
 COPY --from=build /app/target/*.jar app.jar
+# pasta dos arquivos enviados pelos gestores (o Docker Compose a guarda num volume)
+RUN mkdir -p /app/uploads && chown spring /app/uploads
 USER spring
 
 EXPOSE 8080

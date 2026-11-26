@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { Categoria, Midia, MidiaInput, Produto, ProdutoInput } from '../../types'
+import type { Categoria, Midia, MidiaArquivoInput, MidiaInput, Produto, ProdutoInput } from '../../types'
 import { traduzirErro } from '../../utils/erros'
 import { vazioParaNulo } from '../../utils/texto'
 import Alert from '../ui/Alert'
@@ -17,6 +17,7 @@ interface ProdutoFormProps {
   produto?: Produto
   aoSalvar: (dados: ProdutoInput) => Promise<void>
   aoAdicionarMidia: (dados: MidiaInput) => Promise<void>
+  aoEnviarMidia: (dados: MidiaArquivoInput) => Promise<void>
   aoRemoverMidia: (midia: Midia) => Promise<void>
   aoCancelar: () => void
 }
@@ -34,6 +35,7 @@ export default function ProdutoForm({
   produto,
   aoSalvar,
   aoAdicionarMidia,
+  aoEnviarMidia,
   aoRemoverMidia,
   aoCancelar,
 }: ProdutoFormProps) {
@@ -137,7 +139,14 @@ export default function ProdutoForm({
         </div>
       </form>
 
-      {produto && <ProdutoMidias midias={produto.midias} aoAdicionar={aoAdicionarMidia} aoRemover={aoRemoverMidia} />}
+      {produto && (
+        <ProdutoMidias
+          midias={produto.midias}
+          aoAdicionar={aoAdicionarMidia}
+          aoEnviar={aoEnviarMidia}
+          aoRemover={aoRemoverMidia}
+        />
+      )}
     </div>
   )
 }

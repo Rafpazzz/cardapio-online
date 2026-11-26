@@ -25,7 +25,7 @@ class ProdutoServiceCardapioTest {
     private final ProdutoRepository produtos = mock(ProdutoRepository.class);
     private final CardapioRepository cardapios = mock(CardapioRepository.class);
     private final ProdutoService service =
-            new ProdutoService(produtos, mock(CategoriaRepository.class), cardapios);
+            new ProdutoService(produtos, mock(CategoriaRepository.class), cardapios, mock(ArquivoService.class));
 
     @Test
     void cardapioDeOutroRestauranteOuInexistenteDa404SemConsultarProdutos() {

@@ -38,6 +38,7 @@ Os detalhes de cada parte (versões, módulos, segurança, telas) estão no READ
 | `backend/.env.example` | Variáveis do backend quando roda **fora** do Docker |
 | Swagger UI | Documentação interativa da API, com o backend rodando: <http://localhost:8080/swagger-ui.html> |
 | [frontend/README.md](frontend/README.md) | Front-end: stack, como rodar, telas e sessão |
+| [imagens-teste/LEIA-ME.md](imagens-teste/LEIA-ME.md) | Fotos e modelos 3D de demonstração, créditos e como aplicá-los no banco |
 
 ## Estrutura do repositório
 
@@ -46,6 +47,7 @@ cardapio-online/
 ├── backend/     API REST em Java (Spring Boot)
 ├── frontend/    Front-end (React + TypeScript + Vite)
 ├── docs/        Documentação geral do projeto
+├── imagens-teste/   Fotos e modelos 3D de demonstração (separados do código; veja o LEIA-ME dela)
 ├── docker-compose.yml   Sobe banco + backend + front-end
 ├── .env.example         Modelo do .env usado pelo Docker Compose
 └── README.md    Este arquivo
@@ -108,5 +110,5 @@ Mais detalhes em [frontend/README.md](frontend/README.md).
 
 ## Próximos passos
 
-1. Upload de fotos e modelos 3D (hoje as mídias entram por URL).
+1. Armazenamento definitivo dos arquivos enviados (hoje ficam em disco no servidor/volume do Docker).
 2. Módulo de pedidos, com campo de observações.

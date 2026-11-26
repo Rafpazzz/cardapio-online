@@ -19,7 +19,16 @@ import { useDocumentTitle } from '../../composables/useDocumentTitle'
 import { useProdutos } from '../../composables/useProdutos'
 import { useToast } from '../../composables/useToast'
 import { ROTAS_GESTOR } from '../../routes'
-import type { Categoria, CardapioInput, CategoriaInput, MidiaInput, Midia, Produto, ProdutoInput } from '../../types'
+import type {
+  Categoria,
+  CardapioInput,
+  CategoriaInput,
+  MidiaArquivoInput,
+  MidiaInput,
+  Midia,
+  Produto,
+  ProdutoInput,
+} from '../../types'
 
 type Janela =
   | { tipo: 'dados-cardapio' }
@@ -143,6 +152,12 @@ export default function CardapioEdicaoPage() {
     toast.sucesso('Mídia adicionada.')
   }
 
+  const enviarMidia = async (dados: MidiaArquivoInput) => {
+    if (janela?.tipo !== 'editar-produto') return
+    await produtos.incluirMidiaArquivo(janela.produtoId, dados)
+    toast.sucesso('Mídia adicionada.')
+  }
+
   const removerMidia = async (midia: Midia) => {
     if (janela?.tipo !== 'editar-produto') return
     await produtos.excluirMidia(janela.produtoId, midia.id)
@@ -252,6 +267,7 @@ export default function CardapioEdicaoPage() {
           produto={produtoEmEdicao}
           aoSalvar={salvarProduto}
           aoAdicionarMidia={adicionarMidia}
+          aoEnviarMidia={enviarMidia}
           aoRemoverMidia={removerMidia}
           aoCancelar={() => setJanela(null)}
         />

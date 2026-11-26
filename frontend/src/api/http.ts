@@ -21,7 +21,9 @@ type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): Promise<T> {
   const sessao = lerSessao()
   const headers: Record<string, string> = {}
-  if (corpo !== undefined) headers['Content-Type'] = 'application/json'
+  const envioDeArquivo = corpo instanceof FormData
+  // com FormData o navegador define o Content-Type (multipart) sozinho, com o separador correto
+  if (corpo !== undefined && !envioDeArquivo) headers['Content-Type'] = 'application/json'
   if (sessao) headers.Authorization = `Bearer ${sessao.token}`
 
   let resposta: Response
@@ -29,7 +31,7 @@ async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): 
     resposta = await fetch(caminho, {
       method: metodo,
       headers,
-      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+      body: corpo === undefined ? undefined : envioDeArquivo ? corpo : JSON.stringify(corpo),
     })
   } catch {
     throw new ApiError(0, 'Não foi possível conectar ao servidor. Tente novamente em instantes.')

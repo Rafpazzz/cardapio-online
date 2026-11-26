@@ -1,4 +1,4 @@
-import type { MidiaInput, Produto, ProdutoInput } from '../types'
+import type { MidiaArquivoInput, MidiaInput, Produto, ProdutoInput } from '../types'
 import { http } from './http'
 
 const raiz = (restauranteId: string) => `/api/gestor/restaurantes/${restauranteId}`
@@ -22,6 +22,15 @@ export const excluirProduto = (restauranteId: string, id: string) =>
 /** Mídias do produto (foto 2D e modelos 3D), registradas por URL. Devolvem o produto atualizado. */
 export const adicionarMidia = (restauranteId: string, produtoId: string, dados: MidiaInput) =>
   http.post<Produto>(`${raiz(restauranteId)}/produtos/${produtoId}/midias`, dados)
+
+/** Envia um arquivo do dispositivo (foto ou modelo 3D); a API guarda o arquivo e cria a mídia. */
+export const enviarMidia = (restauranteId: string, produtoId: string, { tipo, arquivo, principal }: MidiaArquivoInput) => {
+  const corpo = new FormData()
+  corpo.append('tipo', tipo)
+  corpo.append('principal', String(!!principal))
+  corpo.append('arquivo', arquivo)
+  return http.post<Produto>(`${raiz(restauranteId)}/produtos/${produtoId}/midias/arquivo`, corpo)
+}
 
 export const removerMidia = (restauranteId: string, produtoId: string, midiaId: string) =>
   http.delete<Produto>(`${raiz(restauranteId)}/produtos/${produtoId}/midias/${midiaId}`)

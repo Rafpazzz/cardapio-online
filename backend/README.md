@@ -58,6 +58,7 @@ Copy-Item .env.example .env
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexão com o PostgreSQL |
 | `JWT_SECRET` | Segredo de assinatura dos tokens (mínimo 32 caracteres) |
 | `JWT_EXPIRATION_MINUTES` | Validade do token (padrão 120) |
+| `UPLOAD_DIR` | Pasta dos arquivos enviados pelos gestores (padrão `./uploads`; no Docker, o volume `uploads`) |
 | `CORS_ORIGINS` | Origens do front permitidas (padrão `http://localhost:5173`) |
 | `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | ADMIN criado na 1ª subida, se não existir nenhum |
 
@@ -110,6 +111,7 @@ src/main/java/br/com/cardapioonline/
 │
 ├── cardapio/                     módulo: cardápios, categorias, produtos e mídias 2D/3D
 │   ├── controller/  service/  repository/  entity/  mapper/
+│   ├── config/                   ArmazenamentoProperties (pasta dos uploads)
 │   ├── dto/{request,response}/
 │   └── enums/                    TipoMidia (IMAGEM, MODELO_GLB, MODELO_USDZ)
 │
@@ -217,7 +219,11 @@ restaurante. As respostas levam `Cache-Control: public, max-age=60`.
 | GET, PUT, DELETE | `/{restauranteId}/produtos/{id}` | Detalha / atualiza / remove |
 | PATCH | `/{restauranteId}/produtos/{id}/disponibilidade` | Marca em falta / disponível |
 | POST | `/{restauranteId}/produtos/{id}/midias` | Adiciona mídia (2D ou 3D) por URL |
-| DELETE | `/{restauranteId}/produtos/{id}/midias/{midiaId}` | Remove mídia |
+| POST | `/{restauranteId}/produtos/{id}/midias/arquivo` | Envia foto ou modelo 3D do dispositivo (`multipart/form-data`: `tipo`, `arquivo`, `principal`). Foto até 10 MB (JPG/PNG/WEBP), modelo até 25 MB (`.glb`/`.usdz`); o formato é conferido pelo conteúdo do arquivo |
+| DELETE | `/{restauranteId}/produtos/{id}/midias/{midiaId}` | Remove mídia (e apaga o arquivo, se foi enviado) |
+
+Os arquivos enviados ficam na pasta `UPLOAD_DIR` com nome gerado (UUID) e são entregues, sem login, por
+`GET /api/publico/arquivos/{nome}` (a URL da mídia aponta para essa rota).
 
 **Regra dos cardápios:** um restaurante pode ter vários cardápios (ex.: Almoço, Jantar), mas **só um ativo por vez**.
 Ativar (ao criar, editar ou pelo `PATCH .../ativo`) enquanto outro está ativo é recusado com 409, com o erro no campo
@@ -580,7 +586,7 @@ contra o PostgreSQL local. Ainda não há testes de integração automatizados.
 ## 9. Próximos passos
 
 - Pedidos: o cliente abre o produto, escolhe e envia o pedido com observações (ex.: "sem cebola").
-- Upload de arquivos (fotos e modelos 3D) e geração do QR code (imagem) pelo gestor.
+- Armazenamento dos uploads em um serviço de arquivos (S3 ou similar) em vez do disco do servidor.
 - Troca de senha pelo próprio usuário e recuperação de senha.
 - Testes de integração automatizados (Testcontainers).
 - Limite de tentativas (login e cadastro público) e refresh token (se necessário).

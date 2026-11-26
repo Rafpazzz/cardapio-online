@@ -25,3 +25,6 @@ dist/
 # SO
 .DS_Store
 Thumbs.db
+
+# Arquivos enviados pelos gestores (fotos e modelos 3D)
+uploads/

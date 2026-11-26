@@ -24,6 +24,11 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  servlet:
+    multipart:
+      max-file-size: 26MB       # o serviço aplica limites menores por tipo (foto 10 MB, modelo 25 MB)
+      max-request-size: 27MB
+
 server:
   port: ${PORT:8080}
 
@@ -34,6 +39,8 @@ app:
     issuer: cardapio-online
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  armazenamento:
+    diretorio: ${UPLOAD_DIR:./uploads}   # fotos e modelos 3D enviados pelos gestores
   admin-inicial:
     nome: ${ADMIN_NOME:Administrador}
     email: ${ADMIN_EMAIL:}

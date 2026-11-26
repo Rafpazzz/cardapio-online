@@ -38,11 +38,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET (32+ caracteres) no arquivo .env}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-120}
       CORS_ORIGINS: http://localhost:5173
+      UPLOAD_DIR: /app/uploads
       ADMIN_NOME: ${ADMIN_NOME:-Administrador}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@cardapio.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD (8+ caracteres) no arquivo .env}
     ports:
       - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
     develop:
       watch:
         # mudou o código Java: reconstrói a imagem e reinicia o backend
@@ -57,10 +60,14 @@ services:
       - backend
     environment:
       VITE_PROXY_TARGET: http://backend:8080
+      # fotos e modelos 3D de demonstração (pasta imagens-teste, fora do front-end), servidos em /imagens-teste
+      IMAGENS_TESTE_DIR: /imagens-teste
       # endereço que o QR code abre; para escanear com o celular use o IP do computador (ex.: http://192.168.0.10:5173)
       VITE_PUBLIC_BASE_URL: ${VITE_PUBLIC_BASE_URL:-}
     ports:
       - "5173:5173"
+    volumes:
+      - ./imagens-teste:/imagens-teste:ro
     develop:
       watch:
         # mudou o código do front: copia para dentro do container (hot reload do Vite)
@@ -81,3 +88,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
