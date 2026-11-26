@@ -486,6 +486,11 @@
   box-shadow: 0 24px 70px rgb(0 0 0 / 0.4);
 }
 
+/* janela retangular (ex.: editar produto, com o formulário e as mídias lado a lado) */
+.modal--larga {
+  width: min(1020px, 96vw);
+}
+
 .modal::backdrop {
   background: rgb(17 24 39 / 0.55);
   backdrop-filter: blur(2px);

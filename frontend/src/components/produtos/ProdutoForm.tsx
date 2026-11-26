@@ -76,7 +76,7 @@ export default function ProdutoForm({
   }
 
   return (
-    <div className="formulario">
+    <div className={produto ? 'produto-form produto-form--duas-colunas' : 'produto-form'}>
       <form className="formulario" onSubmit={enviar} noValidate>
         {erroGeral && <Alert>{erroGeral}</Alert>}
 
@@ -101,6 +101,7 @@ export default function ProdutoForm({
           onChange={(e) => setDescricao(e.target.value)}
           erro={erros.descricao}
           maxLength={1000}
+          rows={3}
         />
         <div className="formulario__linha">
           <TextField

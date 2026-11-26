@@ -389,3 +389,21 @@ a.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- formulário do produto: dados à esquerda, fotos e modelos 3D à direita ---------- */
+.produto-form--duas-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.produto-form--duas-colunas .midias {
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .produto-form--duas-colunas {
+    grid-template-columns: 1fr;
+  }
+}

@@ -258,6 +258,7 @@ export default function CardapioEdicaoPage() {
       <Modal
         aberto={janela?.tipo === 'novo-produto' || (janela?.tipo === 'editar-produto' && !!produtoEmEdicao)}
         titulo={janela?.tipo === 'novo-produto' ? 'Novo produto' : 'Editar produto'}
+        larga={janela?.tipo === 'editar-produto'}
         aoFechar={() => setJanela(null)}
       >
         <ProdutoForm

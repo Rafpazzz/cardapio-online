@@ -4,6 +4,8 @@ interface ModalProps {
   aberto: boolean
   titulo: string
   aoFechar: () => void
+  /** Janela retangular (mais larga), para conteúdos em duas colunas. */
+  larga?: boolean
   children: ReactNode
 }
 
@@ -11,7 +13,7 @@ interface ModalProps {
  * Janela modal usando o elemento nativo <dialog> (foco preso, Esc fecha, fundo bloqueado).
  * O conteúdo só é montado enquanto aberto, então formulários começam limpos a cada abertura.
  */
-export default function Modal({ aberto, titulo, aoFechar, children }: ModalProps) {
+export default function Modal({ aberto, titulo, aoFechar, larga, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export default function Modal({ aberto, titulo, aoFechar, children }: ModalProps
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={larga ? 'modal modal--larga' : 'modal'}
       aria-label={titulo}
       onCancel={(e) => {
         e.preventDefault()
