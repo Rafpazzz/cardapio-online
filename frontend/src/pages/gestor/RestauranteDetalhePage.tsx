@@ -25,7 +25,6 @@ import type { Cardapio, CardapioInput, RestauranteInput } from '../../types'
 
 type Janela =
   | { tipo: 'novo-cardapio' }
-  | { tipo: 'editar-cardapio'; cardapio: Cardapio }
   | { tipo: 'editar-restaurante' }
   | null
 
@@ -52,13 +51,8 @@ export default function RestauranteDetalhePage() {
   }
 
   async function salvarCardapio(dados: CardapioInput) {
-    if (janela?.tipo === 'editar-cardapio') {
-      await cardapios.atualizar(janela.cardapio.id, dados)
-      toast.sucesso('Cardápio atualizado.')
-    } else {
-      await cardapios.criar(dados)
-      toast.sucesso('Cardápio criado.')
-    }
+    await cardapios.criar(dados)
+    toast.sucesso('Cardápio criado.')
     setJanela(null)
   }
 
@@ -155,8 +149,8 @@ export default function RestauranteDetalhePage() {
             {cardapios.cardapios.map((c) => (
               <CardapioCard
                 key={c.id}
+                restauranteId={restauranteId}
                 cardapio={c}
-                aoEditar={(cardapio) => setJanela({ tipo: 'editar-cardapio', cardapio })}
                 aoAlterarAtivo={alterarAtivo}
                 aoExcluir={setAExcluir}
               />
@@ -165,13 +159,8 @@ export default function RestauranteDetalhePage() {
         )}
       </section>
 
-      <Modal
-        aberto={janela?.tipo === 'novo-cardapio' || janela?.tipo === 'editar-cardapio'}
-        titulo={janela?.tipo === 'editar-cardapio' ? 'Editar cardápio' : 'Novo cardápio'}
-        aoFechar={() => setJanela(null)}
-      >
+      <Modal aberto={janela?.tipo === 'novo-cardapio'} titulo="Novo cardápio" aoFechar={() => setJanela(null)}>
         <CardapioForm
-          inicial={janela?.tipo === 'editar-cardapio' ? janela.cardapio : undefined}
           aoSalvar={salvarCardapio}
           aoCancelar={() => setJanela(null)}
         />

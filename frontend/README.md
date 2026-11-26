@@ -1,8 +1,8 @@
 # Cardápio Online: Front-end
 
-Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin**, o **painel do gestor** (restaurantes e
-cardápios, com QR code) e o **cardápio público** do cliente final (foto 2D e modelo 3D/AR). Falta a gestão de
-categorias e produtos dentro do cardápio, pelo painel.
+Front-end do projeto. Já existem: **login/cadastro**, o **painel do admin**, o **painel do gestor** (restaurantes,
+cardápios com QR code e, dentro de cada cardápio, categorias e produtos com foto e modelo 3D) e o **cardápio público**
+do cliente final (foto 2D e modelo 3D/AR).
 
 ## Stack
 
@@ -44,6 +44,7 @@ Em desenvolvimento o Vite repassa `/api/*` para o backend (`vite.config.ts`), en
 | `/gestor` | **Início**: boas-vindas e os restaurantes do gestor, cada um com seus cardápios | GESTOR |
 | `/gestor/restaurantes` | Cadastrar um restaurante (o slug é gerado pela API) e editar os dados | GESTOR |
 | `/gestor/restaurantes/:id` | Detalhe do restaurante e **seus cardápios**: criar, editar, ativar/desativar, excluir | GESTOR |
+| `/gestor/restaurantes/:id/cardapios/:cardapioId` | **Edição do cardápio** (abre pelo botão "Editar cardápio"): editar dados, ativar/desativar, e gerenciar **categorias** e **produtos** (preço, em falta, visibilidade, fotos e modelos 3D por URL) | GESTOR |
 | `/gestor/perfil` | Dados da conta | GESTOR |
 | `/r/:codigo` | **Cardápio público** (aberto pelo QR code): o cardápio ativo do restaurante, para o cliente final | Público |
 | `/r/:codigo/produtos/:id` | Página do produto: foto (2D) e modelo 3D/AR (`<model-viewer>`), com alternador | Público |
@@ -83,7 +84,7 @@ src/
 │
 ├── api/                       chamadas HTTP (uma função por endpoint)
 │   ├── http.ts                cliente único: token, erros (ApiError), 401 -> login
-│   └── auth, restaurantes, gestores, meusRestaurantes, cardapios
+│   └── auth, restaurantes, gestores, meusRestaurantes, cardapios, categorias, produtos, publico
 │
 ├── context/                   estado global
 │   ├── AuthContext.tsx        sessão do usuário
@@ -97,6 +98,9 @@ src/
 │   ├── useMeusRestaurantes    (gestor) seus restaurantes + criar/atualizar
 │   ├── useRestauranteDetalhe  (gestor) dados de um restaurante
 │   ├── useCardapios           (gestor) cardápios de um restaurante + criar/atualizar/ativar/excluir
+│   ├── useCardapio            (gestor) um cardápio (dados, editar, ativar/desativar)
+│   ├── useCategorias          (gestor) categorias de um cardápio + criar/atualizar/excluir
+│   ├── useProdutos            (gestor) produtos de um cardápio + criar/atualizar/em falta/excluir + mídias
 │   ├── useRestaurantesComCardapios   (gestor) restaurantes com seus cardápios, para o início
 │   ├── useBusca, useDisclosure, useClickOutside, useCopiar, useDocumentTitle
 │
@@ -108,13 +112,15 @@ src/
 │   ├── restaurantes/          RestauranteForm (modo admin ou gestor), RestauranteTable
 │   ├── gestores/              GestorForm, GestorTable
 │   ├── cardapios/             CardapioForm, CardapioCard
+│   ├── categorias/            CategoriaForm, CategoriaSecao
+│   ├── produtos/              ProdutoForm, ProdutoLinha, ProdutoMidias
 │   ├── gestor/                RestauranteCard, QrCodeCard
 │   └── publico/               ProdutoCard, Visualizador3D
 │
 ├── pages/
 │   ├── auth/AuthPage.tsx      login e cadastro
 │   ├── admin/                 HomePage, RestaurantesPage, GestoresPage
-│   ├── gestor/                GestorHomePage, GestorRestaurantesPage, RestauranteDetalhePage
+│   ├── gestor/                GestorHomePage, GestorRestaurantesPage, RestauranteDetalhePage, CardapioEdicaoPage
 │   ├── publico/               CardapioPublicoPage, ProdutoPublicoPage (cliente final, sem login)
 │   └── comum/PerfilPage.tsx   perfil (usado pelos dois painéis)
 │

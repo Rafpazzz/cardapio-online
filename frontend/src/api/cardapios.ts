@@ -5,6 +5,9 @@ const base = (restauranteId: string) => `/api/gestor/restaurantes/${restauranteI
 
 export const listarCardapios = (restauranteId: string) => http.get<Cardapio[]>(base(restauranteId))
 
+export const buscarCardapio = (restauranteId: string, id: string) =>
+  http.get<Cardapio>(`${base(restauranteId)}/${id}`)
+
 export const criarCardapio = (restauranteId: string, dados: CardapioInput) =>
   http.post<Cardapio>(base(restauranteId), dados)
 

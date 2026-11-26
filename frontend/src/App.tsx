@@ -11,6 +11,7 @@ import AuthPage from './pages/auth/AuthPage'
 import PerfilPage from './pages/comum/PerfilPage'
 import GestorHomePage from './pages/gestor/GestorHomePage'
 import GestorRestaurantesPage from './pages/gestor/GestorRestaurantesPage'
+import CardapioEdicaoPage from './pages/gestor/CardapioEdicaoPage'
 import RestauranteDetalhePage from './pages/gestor/RestauranteDetalhePage'
 import CardapioPublicoPage from './pages/publico/CardapioPublicoPage'
 import ProdutoPublicoPage from './pages/publico/ProdutoPublicoPage'
@@ -43,6 +44,7 @@ export default function App() {
                 <Route index element={<GestorHomePage />} />
                 <Route path="restaurantes" element={<GestorRestaurantesPage />} />
                 <Route path="restaurantes/:restauranteId" element={<RestauranteDetalhePage />} />
+                <Route path="restaurantes/:restauranteId/cardapios/:cardapioId" element={<CardapioEdicaoPage />} />
                 <Route path="perfil" element={<PerfilPage />} />
               </Route>
             </Route>

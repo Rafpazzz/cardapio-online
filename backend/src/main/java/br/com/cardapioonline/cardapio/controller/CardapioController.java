@@ -3,7 +3,9 @@ package br.com.cardapioonline.cardapio.controller;
 import br.com.cardapioonline.cardapio.dto.request.AtivoRequest;
 import br.com.cardapioonline.cardapio.dto.request.CardapioRequest;
 import br.com.cardapioonline.cardapio.dto.response.CardapioResponse;
+import br.com.cardapioonline.cardapio.dto.response.ProdutoResponse;
 import br.com.cardapioonline.cardapio.service.CardapioService;
+import br.com.cardapioonline.cardapio.service.ProdutoService;
 import br.com.cardapioonline.common.AcessoRestaurante;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -28,10 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class CardapioController {
 
     private final CardapioService service;
+    private final ProdutoService produtos;
     private final AcessoRestaurante acesso;
 
-    public CardapioController(CardapioService service, AcessoRestaurante acesso) {
+    public CardapioController(CardapioService service, ProdutoService produtos, AcessoRestaurante acesso) {
         this.service = service;
+        this.produtos = produtos;
         this.acesso = acesso;
     }
 
@@ -46,6 +50,14 @@ public class CardapioController {
             @PathVariable UUID id) {
         acesso.exigir(jwt, restauranteId);
         return service.buscar(restauranteId, id);
+    }
+
+    /** Todos os produtos do cardápio (de todas as categorias), para a tela de edição do cardápio. */
+    @GetMapping("/{id}/produtos")
+    public List<ProdutoResponse> produtos(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restauranteId,
+            @PathVariable UUID id) {
+        acesso.exigir(jwt, restauranteId);
+        return produtos.listarDoCardapio(restauranteId, id);
     }
 
     @PostMapping

@@ -209,6 +209,7 @@ restaurante. As respostas levam `Cache-Control: public, max-age=60`.
 | GET, PUT | `/{restauranteId}` | Vê / edita dados do restaurante (sem slug e sem ativo) |
 | GET, POST | `/{restauranteId}/cardapios` | Lista (ativo primeiro, com totais) / cria cardápio |
 | GET, PUT, DELETE | `/{restauranteId}/cardapios/{id}` | Detalha / atualiza / exclui (409 se estiver ativo ou tiver categorias) |
+| GET | `/{restauranteId}/cardapios/{id}/produtos` | Produtos de todas as categorias do cardápio (para a tela de edição do cardápio) |
 | PATCH | `/{restauranteId}/cardapios/{id}/ativo` | Ativa ou desativa (**409** ao ativar se o restaurante já tem outro ativo) |
 | GET, POST | `/{restauranteId}/cardapios/{cardapioId}/categorias` | Lista / cria categoria do cardápio |
 | GET, PUT, DELETE | `/{restauranteId}/cardapios/{cardapioId}/categorias/{id}` | Detalha / atualiza / remove (409 se tiver produtos) |
@@ -564,6 +565,7 @@ stateDiagram-v2
 
 | Teste | O que garante |
 |---|---|
+| `cardapio/service/ProdutoServiceCardapioTest` | Listar os produtos de um cardápio: 404 se o cardápio não for do restaurante, lista vazia se não houver produtos |
 | `cardapio/service/CardapioServiceTest` | Só um cardápio ativo por restaurante (criar, editar e `PATCH`), erro no campo certo (`ativo`, `nome`), exclusão recusada se ativo ou com categorias |
 | `restaurante/service/RestauranteServiceGestorTest` | O gestor cria o próprio restaurante: slug gerado sem acentos, único (sufixo numérico) e vínculo automático |
 | `usuario/service/UsuarioServiceCadastroTest` | O cadastro público cria sempre GESTOR sem restaurantes, guarda a senha com BCrypt, recusa e-mail repetido, e o DTO não tem campo de perfil |

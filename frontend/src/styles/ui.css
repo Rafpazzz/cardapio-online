@@ -573,3 +573,23 @@
     transform: translateY(8px);
   }
 }
+
+/* ---------- lista de seleção ---------- */
+.campo select {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.campo select:focus-visible {
+  outline: 3px solid rgb(230 57 70 / 0.25);
+  border-color: var(--cor-primaria);
+}
+
+.campo select[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}

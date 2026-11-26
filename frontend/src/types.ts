@@ -158,3 +158,61 @@ export interface CardapioPublicoResponse {
     categorias: CategoriaPublica[]
   }
 }
+
+// ---------- categorias e produtos do cardápio (gestor) ----------
+
+export interface Categoria {
+  id: string
+  cardapioId: string
+  nome: string
+  descricao: string | null
+  ordem: number
+  ativo: boolean
+}
+
+export interface CategoriaInput {
+  nome: string
+  descricao?: string | null
+  ordem?: number | null
+  ativo?: boolean
+}
+
+export interface Midia {
+  id: string
+  tipo: TipoMidia
+  url: string
+  tamanhoBytes: number | null
+  principal: boolean
+  ordem: number
+}
+
+export interface MidiaInput {
+  tipo: TipoMidia
+  url: string
+  principal?: boolean
+}
+
+export interface Produto {
+  id: string
+  categoriaId: string
+  nome: string
+  descricao: string | null
+  preco: number
+  ordem: number
+  /** false = oculto (não aparece para o cliente) */
+  ativo: boolean
+  /** false = em falta (aparece marcado) */
+  disponivel: boolean
+  midias: Midia[]
+}
+
+export interface ProdutoInput {
+  categoriaId: string
+  nome: string
+  descricao?: string | null
+  /** texto digitado (ex.: "38,90"); a API converte e valida */
+  preco: string | null
+  ordem?: number | null
+  ativo?: boolean
+  disponivel?: boolean
+}

@@ -108,6 +108,5 @@ Mais detalhes em [frontend/README.md](frontend/README.md).
 
 ## Próximos passos
 
-1. Front-end React: categorias e produtos dentro do cardápio (painel do gestor) e o cardápio do cliente (2D/3D).
+1. Upload de fotos e modelos 3D (hoje as mídias entram por URL).
 2. Módulo de pedidos, com campo de observações.
-3. Upload de fotos e modelos 3D, e geração do QR code pelo gestor.

@@ -20,6 +20,11 @@ public interface ProdutoRepository extends JpaRepository<Produto, UUID> {
     @EntityGraph(attributePaths = "midias")
     Optional<Produto> findByIdAndRestauranteId(UUID id, UUID restauranteId);
 
+    /** Produtos de um cardápio (todas as categorias dele), na ordem das categorias e depois dos produtos. */
+    @EntityGraph(attributePaths = "midias")
+    List<Produto> findByRestauranteIdAndCategoriaCardapioIdOrderByCategoriaOrdemAscCategoriaNomeAscOrdemAscNomeAsc(
+            UUID restauranteId, UUID cardapioId);
+
     boolean existsByCategoriaId(UUID categoriaId);
 
     /** Produtos visíveis ao cliente final em um cardápio (produto e categoria ativos), na ordem do cardápio. */

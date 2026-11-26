@@ -7,6 +7,7 @@ import br.com.cardapioonline.cardapio.entity.Categoria;
 import br.com.cardapioonline.cardapio.entity.Produto;
 import br.com.cardapioonline.cardapio.entity.ProdutoMidia;
 import br.com.cardapioonline.cardapio.mapper.ProdutoMapper;
+import br.com.cardapioonline.cardapio.repository.CardapioRepository;
 import br.com.cardapioonline.cardapio.repository.CategoriaRepository;
 import br.com.cardapioonline.cardapio.repository.ProdutoRepository;
 import br.com.cardapioonline.common.NaoEncontradoException;
@@ -22,10 +23,23 @@ public class ProdutoService {
 
     private final ProdutoRepository produtos;
     private final CategoriaRepository categorias;
+    private final CardapioRepository cardapios;
 
-    public ProdutoService(ProdutoRepository produtos, CategoriaRepository categorias) {
+    public ProdutoService(ProdutoRepository produtos, CategoriaRepository categorias, CardapioRepository cardapios) {
         this.produtos = produtos;
         this.categorias = categorias;
+        this.cardapios = cardapios;
+    }
+
+    /** Produtos de todas as categorias de um cardápio do restaurante. */
+    @Transactional(readOnly = true)
+    public List<ProdutoResponse> listarDoCardapio(UUID restauranteId, UUID cardapioId) {
+        cardapios.findByIdAndRestauranteId(cardapioId, restauranteId)
+                .orElseThrow(() -> new NaoEncontradoException("Cardápio não encontrado"));
+        return produtos
+                .findByRestauranteIdAndCategoriaCardapioIdOrderByCategoriaOrdemAscCategoriaNomeAscOrdemAscNomeAsc(
+                        restauranteId, cardapioId)
+                .stream().map(ProdutoMapper::paraResponse).toList();
     }
 
     @Transactional(readOnly = true)
