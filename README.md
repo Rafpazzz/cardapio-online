@@ -6,6 +6,26 @@ plataforma é administrada por um painel de admin.
 
 > Projeto em fase de **MVP**. O backend está pronto; o front-end já tem login, cadastro, painel do admin e painel do gestor (restaurantes e cardápios).
 
+## Checklist da entrega de Empreendedorismo e Inovação
+
+**Equipe** — João, Rafael, Luan e Felipe. **Prazo** — 04/12/2026, pela atividade da disciplina.
+
+### Já concluído
+
+- [x] Revisar o [Canvas](docs/business_model_canvas_cardapio_digital_web.md) e reunir a [análise da proposta de valor](<docs/DOCUMENTO 02 — ANÁLISE DA PROPOSTA DE VALOR.pdf>).
+- [x] Implementar o MVP, realizar cinco entrevistas e cinco testes com estabelecimentos e documentar o piloto no [relatório do MVP](docs/MVP.md).
+- [x] Atualizar o pitch deck com o produto atual, os resultados do piloto e as contribuições da equipe. [PDF](<docs/Cardápio Online - Pitch Deck.pdf>) · [PowerPoint editável](<docs/Cardápio Online - Pitch Deck.pptx>)
+
+### Pendências
+
+- [ ] **Fechar os quatro dossiês individuais** — um de João, Rafael, Luan e Felipe. Cada dossiê deve trazer função, tarefas, evidências de autoria, análise própria do Canvas e da viabilidade, reflexão, próximo experimento e declaração sobre a participação dos colegas.
+- [ ] **Gravar o pitch coletivo** — dividir as falas entre os quatro, demonstrar o MVP, disponibilizar o vídeo por link e verificar se o professor consegue abrir. Confirmar com ele o formato da defesa individual de 3 a 5 minutos por pessoa.
+- [ ] **Montar o PDF coletivo** — reunir Canvas, proposta de valor, viabilidade, relatório do MVP, resultados do experimento, pitch deck e link do vídeo.
+- [ ] **Montar o anexo de evidências** — incluir os registros anonimizados das entrevistas e testes, versões e materiais que documentem as contribuições, fontes e créditos.
+- [ ] **Enviar a entrega em ZIP até 04/12/2026** — incluir o PDF coletivo, os quatro dossiês e o anexo de evidências. Enviar pela atividade da disciplina.
+
+**Resultado comercial do piloto** — houve duas respostas positivas com condições ao preço de R$ 29,90/mês. A meta interna de três aceites segue em aberto, com o resultado documentado no relatório e no pitch.
+
 ## Áreas do sistema
 
 | Área | Quem usa | O que faz | Status |
