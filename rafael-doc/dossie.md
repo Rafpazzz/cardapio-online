@@ -193,9 +193,9 @@ Decisão a partir do resultado: se o fluxo completo passar de 4 em 5, seguir par
 
 6. DECLARAÇÃO DE PARTICIPAÇÃO DOS DEMAIS INTEGRANTES
 
-[CONFIRMAR com cada integrante antes de entregar. O que o repositório comprova:]
+A divisão das entregas combinada pelo grupo foi a seguinte:
 
-- João: preparou a primeira versão do Business Model Canvas, conduziu e registrou as entrevistas e testes do piloto (MVP.md informa que os registros foram fornecidos por ele) e atualizou o pitch deck e o relatório do MVP (commit 32618a2).
-- Francisco Luan Magalhães Lima: enviou arquivos ao repositório (commits d5dd13c e 6e903af). [CONFIRMAR o que são e qual foi a função dele.]
-- Felipe: [PREENCHER: não há commit nem registro dele no repositório. Descrever a função que ele realmente teve.]
-- Rafael de Moura Paz (eu): desenvolvimento do MVP, descrito na seção 2.
+- João: responsável pelo Business Model Canvas e, junto comigo, pelo MVP e pelo experimento de validação.
+- Francisco Luan Magalhães Lima: responsável, junto com o Felipe, pela proposta de valor e viabilidade e pelo pitch deck.
+- Felipe: responsável, junto com o Luan, pela proposta de valor e viabilidade e pelo pitch deck.
+- Rafael de Moura Paz (eu): responsável, junto com o João, pelo MVP e pelo experimento de validação. Minha parte foi o desenvolvimento do MVP (back-end, front-end, banco de dados e ambiente de execução), descrito na seção 2.
