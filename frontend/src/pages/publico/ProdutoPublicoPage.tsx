@@ -81,7 +81,7 @@ export default function ProdutoPublicoPage() {
         {!produto.disponivel && <p className="selo selo--falta">Em falta no momento</p>}
         {produto.descricao && <p className="produto-detalhe__descricao">{produto.descricao}</p>}
         {modelo && modo === '3d' && (
-          <p className="texto-suave">Arraste para girar. No celular, use o botão de realidade aumentada para ver no prato.</p>
+          <p className="texto-suave">Arraste para girar. No celular, toque em "Ver na minha mesa" para apoiar o prato em uma superfície, no tamanho real.</p>
         )}
       </div>
     </main>

@@ -10,6 +10,8 @@ interface ModelViewerAtributos {
   'auto-rotate'?: boolean
   ar?: boolean
   'ar-modes'?: string
+  'ar-placement'?: 'floor' | 'wall'
+  'ar-scale'?: 'auto' | 'fixed'
   'shadow-intensity'?: string
   loading?: 'auto' | 'lazy' | 'eager'
 }

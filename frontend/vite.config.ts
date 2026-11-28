@@ -47,7 +47,14 @@ export default defineConfig(({ mode }) => {
       // permite abrir pelo IP do computador na rede (para escanear o QR code com o celular)
       allowedHosts: true,
       proxy: {
-        '/api': env.VITE_PROXY_TARGET || 'http://localhost:8080',
+        '/api': {
+          target: env.VITE_PROXY_TARGET || 'http://localhost:8080',
+          // Aqui a página e a API saem do mesmo endereço (o do Vite), então não há CORS a fazer. Sem isso, abrir pelo
+          // IP da rede ou por um túnel HTTPS enviaria esse endereço como "Origin" e o back-end responderia 403.
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'))
+          },
+        },
       },
     },
   }

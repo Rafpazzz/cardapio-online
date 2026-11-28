@@ -137,6 +137,23 @@ Após login/cadastro, a resposta da API (token JWT, dados do usuário e validade
 `cardapio.sessao` (`src/session.ts`). Para o MVP isso basta; se o front passar a exibir conteúdo de terceiros, vale
 reavaliar (um XSS poderia ler o token).
 
+## Realidade aumentada (ver o prato na mesa)
+
+Na página do produto, o botão **Ver na minha mesa** abre a câmera do celular e apoia o modelo 3D em uma superfície plana,
+no tamanho real (`ar-placement="floor"` e `ar-scale="fixed"`). Usa o `<model-viewer>`, que escolhe o modo do aparelho:
+WebXR (Chrome no Android), Scene Viewer (Android) ou Quick Look (iPhone; o .usdz é gerado a partir do .glb se não houver um).
+Em aparelhos sem suporte (computador, por exemplo) o botão não aparece e a página avisa para abrir no celular.
+
+Dois cuidados:
+
+- **O modelo precisa estar em metros.** O glTF usa metros e o AR mostra o objeto no tamanho do arquivo. Um prato modelado
+  com 2 unidades de largura apareceria com 2 m. Os modelos de `imagens-teste` já são gerados em tamanho real (prato de
+  22 a 27 cm, copo de 15 cm); modelos de terceiros ou escaneados devem ser exportados nessa escala.
+- **O AR exige HTTPS.** O navegador do celular só libera a câmera/AR em endereço seguro; `http://192.168...` não serve.
+  Para testar no celular sem hospedar, use um túnel HTTPS para o front-end, por exemplo
+  `cloudflared tunnel --url http://localhost:5173` (ou ngrok), e abra o endereço https que ele mostrar. Para o QR code
+  apontar para esse endereço, defina `VITE_PUBLIC_BASE_URL` no `.env` da raiz.
+
 ## Fotos e modelos 3D de demonstração
 
 A pasta [`imagens-teste/`](../imagens-teste/LEIA-ME.md) (na raiz do repositório, fora do front-end) guarda fotos e modelos 3D

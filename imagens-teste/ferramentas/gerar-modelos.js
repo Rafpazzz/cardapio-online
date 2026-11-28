@@ -125,7 +125,24 @@ class Cena {
 }
 
 // ---------------------------------------------------------------- escrita do .glb
-function escreverGlb(cena, arquivo) {
+/**
+ * Põe o modelo no tamanho real (em metros, que é a unidade do glTF e do AR), centrado em X/Z e com a base em y = 0,
+ * para o prato aparecer sobre a mesa do cliente no tamanho certo. `medidas` informa a largura OU a altura real.
+ */
+function ajustarAoTamanhoReal(cena, { largura, altura }) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const [, m] of cena.materiais) {
+    for (let k = 0; k < m.p.length; k += 3) for (let c = 0; c < 3; c++) { min[c] = Math.min(min[c], m.p[k + c]); max[c] = Math.max(max[c], m.p[k + c]); }
+  }
+  const fator = largura ? largura / Math.max(max[0] - min[0], max[2] - min[2]) : altura / (max[1] - min[1]);
+  const centro = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+  for (const [, m] of cena.materiais) {
+    for (let k = 0; k < m.p.length; k += 3) for (let c = 0; c < 3; c++) m.p[k + c] = (m.p[k + c] - centro[c]) * fator;
+  }
+}
+
+function escreverGlb(cena, arquivo, medidas) {
+  ajustarAoTamanhoReal(cena, medidas);
   const partes = [];
   let deslocamento = 0;
   const bufferViews = [], accessors = [], primitivas = [], materiais = [];
@@ -298,13 +315,14 @@ function macacheiraFrita() {
 }
 
 const saida = path.resolve(__dirname, '..', 'modelos');
+// tamanho real aproximado de cada item (metros): prato raso ~26 cm; copo de fritas ~15 cm de altura
 const modelos = {
-  'macacheira-frita.glb': macacheiraFrita,
-  'fritas.glb': fritas,
-  'lasanha-bolonhesa.glb': lasanha,
-  'prato-feito.glb': pratoFeito,
+  'macacheira-frita.glb': [macacheiraFrita, { largura: 0.22 }],
+  'fritas.glb': [fritas, { altura: 0.15 }],
+  'lasanha-bolonhesa.glb': [lasanha, { largura: 0.24 }],
+  'prato-feito.glb': [pratoFeito, { largura: 0.27 }],
 };
-for (const [arquivo, montar] of Object.entries(modelos)) {
-  const bytes = escreverGlb(montar(), path.join(saida, arquivo));
+for (const [arquivo, [montar, medidas]] of Object.entries(modelos)) {
+  const bytes = escreverGlb(montar(), path.join(saida, arquivo), medidas);
   console.log(`${arquivo.padEnd(24)} ${(bytes / 1024).toFixed(0)} KB`);
 }

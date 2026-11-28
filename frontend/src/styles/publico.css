@@ -331,3 +331,32 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* botão de realidade aumentada (aparece só em aparelhos que suportam) */
+.visualizador {
+  position: relative;
+}
+
+.visualizador__ar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--cor-primaria);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+
+.visualizador__aviso {
+  margin: 0;
+  padding: 10px 14px 12px;
+  font-size: 0.88rem;
+}
